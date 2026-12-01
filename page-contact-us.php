@@ -5,8 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <link rel="stylesheet" href='/wp-content/themes/tattvah/build/contactUs/contactUs.css?v6'>
-    <script type="module" defer src='/wp-content/themes/tattvah/build/contactUs/contactUs.bundle.js?v6'></script>
+    <link rel="stylesheet" href='/wp-content/themes/tattvah/build/contactUs/contactUs.css?v7'>
+    <script type="module" defer src='/wp-content/themes/tattvah/build/contactUs/contactUs.bundle.js?v7'></script>
 
     <?php
     $homeUrl = get_home_url();
@@ -226,7 +226,8 @@
                 <!-- Full-Width Brand Manifesto Sign-off -->
                 <div class="info-card brand-manifesto-card" data-aos="fade-up" data-aos-delay="250">
                     <div class="manifesto-decor" aria-hidden="true">
-                        <img src="<?php echo get_theme_file_uri('public/assets/Logo.svg'); ?>" alt="Tattvah Logo" style="max-height: 80px; width: auto; margin: 0 auto;">
+                        <img src="<?php echo get_theme_file_uri('public/assets/Logo.svg'); ?>" alt="Tattvah Logo"
+                            style="max-height: 80px; width: auto; margin: 0 auto;">
                     </div>
                     <p class="manifesto-lead">We look forward to hearing from you.</p>
                     <p class="manifesto-tagline">Rooted in Tradition. Inspired by Nature. Made for Today.</p>
