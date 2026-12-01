@@ -5,8 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <link rel="stylesheet" href='/wp-content/themes/tattvah/build/contactUs/contactUs.css?v7'>
-    <script type="module" defer src='/wp-content/themes/tattvah/build/contactUs/contactUs.bundle.js?v7'></script>
+    <link rel="stylesheet" href='/wp-content/themes/tattvah/build/contactUs/contactUs.css?diehwjvje'>
+    <script type="module" defer src='/wp-content/themes/tattvah/build/contactUs/contactUs.bundle.js?diehwjvje'></script>
 
     <?php
     $homeUrl = get_home_url();

@@ -10,9 +10,9 @@
 		href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Mulish:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap"
 		rel="stylesheet">
 
-	<link rel="stylesheet" href="<?php echo get_theme_file_uri('/build/frontPage/frontPage.css'); ?>?v=8">
+	<link rel="stylesheet" href="<?php echo get_theme_file_uri('/build/frontPage/frontPage.css'); ?>?diehwjvje">
 	<script type="module" defer
-		src="<?php echo get_theme_file_uri('/build/frontPage/frontPage.bundle.js'); ?>?v=8"></script>
+		src="<?php echo get_theme_file_uri('/build/frontPage/frontPage.bundle.js'); ?>?diehwjvje"></script>
 
 	<?php
 	$homeUrl = get_home_url();
