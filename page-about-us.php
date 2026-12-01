@@ -414,9 +414,8 @@
             <!-- ==============================================================
                  6. THE ARTISANAL JOURNEY: TEMPLE TO SANCTUARY
                  ============================================================== -->
-            <section class="about-journey-section" data-aos="fade-up">
+            <!-- <section class="about-journey-section" data-aos="fade-up">
                 <div class="journey-grid">
-                    <!-- Left: Narrative Steps -->
                     <div class="journey-content">
                         <span class="section-eyebrow">OUR CRAFT</span>
                         <h2 class="section-title">The Artisanal Journey</h2>
@@ -468,7 +467,6 @@
                         </div>
                     </div>
 
-                    <!-- Right: Raw Materials Flatlay Visual -->
                     <div class="journey-visual" data-aos="fade-left">
                         <div class="journey-image-wrapper">
                             <img src="<?php echo get_theme_file_uri('public/assets/about/about-botanical-elements.jpg'); ?>"
@@ -481,7 +479,7 @@
                         </div>
                     </div>
                 </div>
-            </section>
+            </section> -->
 
             <!-- ==============================================================
                  7. OUR PROMISE & BRAND SIGNATURE (100% CLIENT CONTENT)

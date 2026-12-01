@@ -11,7 +11,8 @@
 		rel="stylesheet">
 
 	<link rel="stylesheet" href="<?php echo get_theme_file_uri('/build/frontPage/frontPage.css'); ?>?v=7">
-	<script type="module" defer src="<?php echo get_theme_file_uri('/build/frontPage/frontPage.bundle.js'); ?>?v=7"></script>
+	<script type="module" defer
+		src="<?php echo get_theme_file_uri('/build/frontPage/frontPage.bundle.js'); ?>?v=7"></script>
 
 	<?php
 	$homeUrl = get_home_url();
@@ -21,9 +22,13 @@
 	<main class="tattvah-home-page">
 
 		<!-- ==============================================================
-			 1. HERO SECTION: EDITORIAL SPLIT LUXURY HERO (NO SLIDER)
+			 1. HERO SECTION: FULL-BLEED BACKGROUND LUXURY HERO
 			 ============================================================== -->
 		<section class="fp-hero">
+			<img src="https://m.media-amazon.com/images/I/61V5ueewtaL.jpg"
+				alt="Pure Handcrafted Dhoop Cones and Sacred Rituals" class="fp-hero__bg-img" fetchpriority="high">
+			<div class="fp-hero__scrim" aria-hidden="true"></div>
+
 			<div class="fp-hero__container">
 				<!-- Left Column: Manifesto & Conversion Gateway -->
 				<div class="fp-hero__content">
@@ -53,62 +58,6 @@
 							<span>Our Sacred Story</span>
 						</a>
 					</div>
-
-					<div class="fp-hero__pillars">
-						<div class="fp-pillar-item">
-							<div class="fp-pillar-icon">🌿</div>
-							<div class="fp-pillar-text">
-								<strong>100% Flora</strong>
-								<span>Temple flowers &amp; herbs</span>
-							</div>
-						</div>
-						<div class="fp-pillar-item">
-							<div class="fp-pillar-icon">✨</div>
-							<div class="fp-pillar-text">
-								<strong>0% Charcoal</strong>
-								<span>Clean, soot-free burn</span>
-							</div>
-						</div>
-						<div class="fp-pillar-item">
-							<div class="fp-pillar-icon">👐</div>
-							<div class="fp-pillar-text">
-								<strong>Artisanal</strong>
-								<span>Hand-rolled by women</span>
-							</div>
-						</div>
-					</div>
-				</div>
-
-				<!-- Right Column: Framed Editorial Visual Showcase -->
-				<div class="fp-hero__visual">
-					<!-- Floating Glassmorphic Badges -->
-					<div class="fp-hero__float fp-hero__float--top">
-						<span class="fp-float-icon">✦</span>
-						<div class="fp-float-text">
-							<strong>Sacred Temple Blooms</strong>
-							<span>100% Ethically Reclaimed</span>
-						</div>
-					</div>
-
-					<div class="fp-hero__float fp-hero__float--bottom">
-						<div class="fp-float-stars">★★★★★</div>
-						<div class="fp-float-text">
-							<strong>4.9 / 5 Rating</strong>
-							<span>Loved by 10,000+ homes</span>
-						</div>
-					</div>
-
-					<div class="fp-hero__frame">
-						<img src="https://m.media-amazon.com/images/I/61V5ueewtaL.jpg"
-							alt="Pure Handcrafted Dhoop Cones and Sacred Rituals" class="fp-hero__main-img"
-							fetchpriority="high">
-						<div class="fp-slide-overlay">
-							<p class="fp-slide-caption">
-								<span>Sacred Fragrance &bull; Handcrafted</span>
-								Pure Botanical Dhoop Cones &amp; Agarbatti
-							</p>
-						</div>
-					</div>
 				</div>
 			</div>
 		</section>
@@ -116,7 +65,7 @@
 		<!-- ==============================================================
 			 2. TRUST & PURITY BAR ("THE TATTVAH STANDARD")
 			 ============================================================== -->
-		<section class="fp-trust">
+		<!-- <section class="fp-trust">
 			<div class="fp-trust__container">
 				<div class="fp-trust__item">
 					<div class="fp-trust__icon-box">
@@ -174,12 +123,12 @@
 					</div>
 				</div>
 			</div>
-		</section>
+		</section> -->
 
 		<!-- ==============================================================
 			 3. CURATED COLLECTIONS ("SHOP BY RITUAL")
 			 ============================================================== -->
-		<section class="fp-collections">
+		<!-- <section class="fp-collections">
 			<div class="fp-collections__container">
 				<div class="fp-section-header">
 					<div class="fp-badge">
@@ -197,7 +146,6 @@
 				</div>
 
 				<div class="fp-collections__grid">
-					<!-- Category 1: Agarbattis -->
 					<div class="fp-category-card">
 						<img src="https://phool.co/cdn/shop/articles/denis-oliveira-_12PwFpWZZ0-unsplash_2048x.jpg?v=1682486317"
 							alt="Hand-Rolled Agarbattis" class="fp-category-card__bg">
@@ -211,7 +159,6 @@
 						</div>
 					</div>
 
-					<!-- Category 2: Dhoop & Cones -->
 					<div class="fp-category-card">
 						<img src="https://m.media-amazon.com/images/I/61V5ueewtaL.jpg" alt="Botanical Dhoop Batti"
 							class="fp-category-card__bg">
@@ -225,7 +172,6 @@
 						</div>
 					</div>
 
-					<!-- Category 3: Sambrani & Cups -->
 					<div class="fp-category-card">
 						<img src="https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=800&q=80"
 							alt="Sambrani & Havan Cups" class="fp-category-card__bg">
@@ -239,7 +185,6 @@
 						</div>
 					</div>
 
-					<!-- Category 4: Festive Gift Sets -->
 					<div class="fp-category-card">
 						<img src="https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=800&q=80"
 							alt="Artisanal Gift Sets" class="fp-category-card__bg">
@@ -254,110 +199,147 @@
 					</div>
 				</div>
 			</div>
-		</section>
+		</section> -->
 
 		<!-- ==============================================================
 			 4. OUR BESTSELLERS SECTION
 			 ============================================================== -->
 		<section id="bestsellers" class="fp-bestsellers">
 			<div class="fp-bestsellers__container">
-				<div class="fp-section-header">
-					<div class="fp-badge">
-						<span class="fp-badge__icon">✦</span>
-						Most Revered Rituals
-					</div>
-					<h2 class="fp-section-title">Our Bestsellers</h2>
-					<p class="fp-section-subtitle">Crafted in small batches with unbroken tradition, pure devotion, and
-						botanical integrity.</p>
-					<div class="fp-divider">
-						<span class="fp-divider__line"></span>
-						<span class="fp-divider__icon">✦</span>
-						<span class="fp-divider__line"></span>
-					</div>
+				<div class="fp-products-header">
+					<h2 class="fp-products-title">Our Products</h2>
+					<div class="fp-products-header-divider"></div>
 				</div>
 
-				<div class="fp-products-grid">
-					<?php
-					$product_args = [
-						'post_type' => 'product',
-						'posts_per_page' => 8,
-					];
-					$bestsellers = get_posts($product_args);
-					$rendered_count = 0;
-
-					if ($bestsellers) {
-						foreach ($bestsellers as $post) {
-							setup_postdata($post);
-							$rendered_count++;
-							$selling_price = get_field('selling_price', $post->ID);
-							$mrp = get_field('regular_price', $post->ID) ?: get_field('mrp', $post->ID);
-							$product_img = get_field('gallery_image_1', $post->ID);
-							if (is_array($product_img) && isset($product_img['url'])) {
-								$product_img = $product_img['url'];
-							} elseif (is_numeric($product_img)) {
-								$product_img = wp_get_attachment_image_url($product_img, 'large');
-							}
-							if (!$product_img && has_post_thumbnail($post->ID)) {
-								$product_img = get_the_post_thumbnail_url($post->ID, 'large');
-							}
-							// Fallback image removed per request
-							$rating = get_field('average_rating', $post->ID) ?: 5;
-							$full_stars = round(floatval($rating));
-							$empty_stars = 5 - $full_stars;
-							?>
-							<div class="fp-product-card product-card">
-								<a href="<?php the_permalink(); ?>" class="fp-product-card__media">
-									<img src="<?php echo esc_url($product_img); ?>" alt="<?php the_title(); ?>"
-										class="fp-product-card__img" loading="lazy">
-									<span class="fp-product-card__badge">100% Flora</span>
-
-									<!-- Quick Add Overlay (Triggers global cart drawer) -->
-									<div class="fp-product-card__quick-add">
-										<button class="add-to-cart-btn" data-id="<?php echo $post->ID; ?>"
-											data-title="<?php echo esc_attr(get_the_title()); ?>"
-											data-price="<?php echo esc_attr($selling_price ? $selling_price : 0); ?>"
-											data-image="<?php echo esc_url($product_img); ?>">
-											Quick Add &bull; Rs.
-											<?php echo $selling_price ? number_format($selling_price) : '0'; ?>
-										</button>
-									</div>
-								</a>
-
-								<div class="fp-product-card__info">
-									<div>
-										<div class="fp-product-card__rating">
-											<?php echo str_repeat('★', $full_stars) . str_repeat('☆', $empty_stars); ?>
-										</div>
-										<h3 class="fp-product-card__title">
-											<a href="<?php the_permalink(); ?>"><?php the_title(); ?></a>
-										</h3>
-									</div>
-
-									<div class="fp-product-card__price-row">
-										<?php if ($mrp && $mrp > $selling_price): ?>
-											<span class="mrp">Rs. <?php echo number_format($mrp); ?></span>
-										<?php endif; ?>
-										<span class="selling-price">Rs.
-											<?php echo $selling_price ? number_format($selling_price) : '0'; ?></span>
-									</div>
-								</div>
+				<div class="fp-bestsellers__layout">
+					<!-- Sidebar: Sort By & Product Tags -->
+					<aside class="products-sidebar fp-products-sidebar" data-aos="fade-right">
+						<div class="filter-widget" style="margin-bottom: 2rem;">
+							<h3 class="filter-title">Sort By</h3>
+							<div class="sort-form">
+								<select id="js-sort-dropdown" aria-label="Sort products">
+									<option value="date">Newest First</option>
+									<option value="price_low">Price: Low to High</option>
+									<option value="price_high">Price: High to Low</option>
+									<option value="title_asc">Name: A-Z</option>
+								</select>
 							</div>
-							<?php
-						}
-						wp_reset_postdata();
-					}
-					?>
-				</div>
+						</div>
 
-				<div class="fp-bestsellers__action">
-					<a href="/products/" class="fp-btn fp-btn--primary">
-						<span>View All Products</span>
-						<svg class="fp-btn__arrow" width="18" height="18" viewBox="0 0 24 24" fill="none"
-							stroke="currentColor" stroke-width="2">
-							<line x1="5" y1="12" x2="19" y2="12"></line>
-							<polyline points="12 5 19 12 12 19"></polyline>
-						</svg>
-					</a>
+						<?php
+						$fp_taxonomies = get_object_taxonomies('product', 'objects');
+						foreach ($fp_taxonomies as $tax_slug => $tax):
+							$terms = get_terms([
+								'taxonomy' => $tax_slug,
+								'hide_empty' => true,
+							]);
+							if (!empty($terms) && !is_wp_error($terms)):
+								?>
+								<div class="filter-widget">
+									<h3 class="filter-title"><?php echo esc_html($tax->label); ?></h3>
+									<ul class="filter-list">
+										<?php foreach ($terms as $term): ?>
+											<li>
+												<label class="custom-checkbox-label">
+													<input type="checkbox" class="js-tag-filter"
+														value="<?php echo esc_attr($term->slug); ?>">
+													<span><?php echo esc_html($term->name); ?></span>
+													<span class="count">(<?php echo esc_html($term->count); ?>)</span>
+												</label>
+											</li>
+										<?php endforeach; ?>
+									</ul>
+								</div>
+							<?php endif; endforeach; ?>
+					</aside>
+
+					<div class="fp-products-grid-wrapper">
+						<div class="fp-products-grid">
+							<?php
+							$product_args = [
+								'post_type' => 'product',
+								'posts_per_page' => -1,
+								'post_status' => 'publish',
+								'orderby' => 'date',
+								'order' => 'DESC',
+							];
+							$bestsellers = get_posts($product_args);
+							$rendered_count = 0;
+
+							if ($bestsellers) {
+								foreach ($bestsellers as $post) {
+									setup_postdata($post);
+									$rendered_count++;
+									$selling_price = get_field('selling_price', $post->ID);
+									$mrp = get_field('regular_price', $post->ID) ?: get_field('mrp', $post->ID);
+									$product_img = get_field('gallery_image_1', $post->ID);
+									if (is_array($product_img) && isset($product_img['url'])) {
+										$product_img = $product_img['url'];
+									} elseif (is_numeric($product_img)) {
+										$product_img = wp_get_attachment_image_url($product_img, 'large');
+									}
+									if (!$product_img && has_post_thumbnail($post->ID)) {
+										$product_img = get_the_post_thumbnail_url($post->ID, 'large');
+									}
+									// Fallback image removed per request
+									$rating = get_field('average_rating', $post->ID) ?: 5;
+									$full_stars = round(floatval($rating));
+									$empty_stars = 5 - $full_stars;
+
+									$price_num = $selling_price ? floatval($selling_price) : 0;
+									$post_date = get_the_date('Y-m-d H:i:s', $post->ID);
+									$term_slugs = [];
+									$tax_names = get_object_taxonomies(get_post_type($post->ID), 'names');
+									foreach ($tax_names as $tx_name) {
+										$p_terms = get_the_terms($post->ID, $tx_name);
+										if (!empty($p_terms) && !is_wp_error($p_terms)) {
+											foreach ($p_terms as $t) {
+												$term_slugs[] = $t->slug;
+											}
+										}
+									}
+									$tags_str = implode(',', $term_slugs);
+									?>
+									<div class="fp-product-card product-card" data-price="<?php echo esc_attr($price_num); ?>"
+										data-title="<?php echo esc_attr(strtolower(get_the_title($post->ID))); ?>"
+										data-date="<?php echo esc_attr($post_date); ?>"
+										data-tags="<?php echo esc_attr($tags_str); ?>">
+										<a href="<?php the_permalink(); ?>" class="product-img-wrapper">
+											<?php if ($product_img): ?>
+												<img src="<?php echo esc_url($product_img); ?>"
+													alt="<?php the_title_attribute(); ?>" loading="lazy">
+											<?php endif; ?>
+										</a>
+
+										<div class="product-info">
+											<div class="product-rating">
+												<?php echo str_repeat('★', $full_stars) . str_repeat('☆', $empty_stars); ?>
+											</div>
+											<h3 class="product-title">
+												<a href="<?php the_permalink(); ?>"><?php the_title(); ?></a>
+											</h3>
+											<div class="price-row">
+												<?php if ($mrp && $mrp > $selling_price): ?>
+													<span class="mrp">Rs. <?php echo number_format($mrp); ?></span>
+												<?php endif; ?>
+												<span class="selling-price">Rs.
+													<?php echo $selling_price ? number_format($selling_price) : '0'; ?></span>
+											</div>
+											<button class="add-to-cart-btn" data-id="<?php echo $post->ID; ?>"
+												data-title="<?php echo esc_attr(get_the_title()); ?>"
+												data-price="<?php echo esc_attr($selling_price ? $selling_price : 0); ?>"
+												data-image="<?php echo esc_url($product_img ? $product_img : ''); ?>">
+												Quick Add
+											</button>
+										</div>
+									</div>
+									<?php
+								}
+								wp_reset_postdata();
+							}
+							?>
+						</div>
+					</div>
 				</div>
 			</div>
 		</section>
@@ -365,7 +347,7 @@
 		<!-- ==============================================================
 			 5. THE TATTVAH DIFFERENCE (CONSCIOUS CHOICE VS CONVENTIONAL)
 			 ============================================================== -->
-		<section class="fp-difference">
+		<!-- <section class="fp-difference">
 			<div class="fp-difference__container">
 				<div class="fp-section-header">
 					<div class="fp-badge">
@@ -383,7 +365,6 @@
 				</div>
 
 				<div class="fp-difference__grid">
-					<!-- Card 1: Conventional Incense -->
 					<div class="fp-diff-card fp-diff-card--conventional">
 						<span class="fp-diff-card__badge">Conventional Incense</span>
 						<h3 class="fp-diff-card__title">Mass Chemical Sticks</h3>
@@ -423,7 +404,6 @@
 						</ul>
 					</div>
 
-					<!-- Card 2: Tattvah Divine Agarbatti -->
 					<div class="fp-diff-card fp-diff-card--tattvah">
 						<span class="fp-diff-card__badge">Tattvah Sacred Flora</span>
 						<h3 class="fp-diff-card__title">Pure Earth-Born Incense</h3>
@@ -464,7 +444,7 @@
 					</div>
 				</div>
 			</div>
-		</section>
+		</section> -->
 
 		<!-- ==============================================================
 			 6. THE ESSENCE OF TATTVAH (SACRED HERITAGE & PILLARS)
@@ -553,7 +533,7 @@
 		<!-- ==============================================================
 			 7. SENSORY RITUALS (HOW SACRED FRAGRANCE ELEVATES LIVING)
 			 ============================================================== -->
-		<section class="fp-rituals">
+		<!-- <section class="fp-rituals">
 			<div class="fp-rituals__container">
 				<div class="fp-section-header">
 					<div class="fp-badge">
@@ -571,7 +551,6 @@
 				</div>
 
 				<div class="fp-rituals__grid">
-					<!-- Ritual 1 -->
 					<div class="fp-ritual-card">
 						<div class="fp-ritual-card__media">
 							<img src="https://images.unsplash.com/photo-1602192509154-0b900ee1f851?auto=format&fit=crop&w=800&q=80"
@@ -586,7 +565,6 @@
 						</div>
 					</div>
 
-					<!-- Ritual 2 -->
 					<div class="fp-ritual-card">
 						<div class="fp-ritual-card__media">
 							<img src="https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=800&q=80"
@@ -602,7 +580,6 @@
 						</div>
 					</div>
 
-					<!-- Ritual 3 -->
 					<div class="fp-ritual-card">
 						<div class="fp-ritual-card__media">
 							<img src="https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=800&q=80"
@@ -619,7 +596,7 @@
 					</div>
 				</div>
 			</div>
-		</section>
+		</section> -->
 
 		<!-- ==============================================================
 			 8. JOURNAL & ARTICLES SECTION
@@ -725,8 +702,10 @@
 
 				<form id="tattvah-newsletter-form" class="fp-newsletter__form">
 					<input type="hidden" name="formType" value="newsletter">
-					<input type="email" name="Email" required placeholder="Enter your email address..." class="fp-newsletter__input" aria-label="Email address for newsletter">
-					<button type="submit" id="tattvah-newsletter-submit" class="fp-newsletter__btn">Join Sanctuary</button>
+					<input type="email" name="Email" required placeholder="Enter your email address..."
+						class="fp-newsletter__input" aria-label="Email address for newsletter">
+					<button type="submit" id="tattvah-newsletter-submit" class="fp-newsletter__btn">Join
+						Sanctuary</button>
 				</form>
 				<p id="tattvah-newsletter-msg" style="margin-top: 15px; font-weight: 500; font-size: 1.1rem;"></p>
 				<p class="fp-newsletter__disclaimer">Pure devotion, zero spam. Unsubscribe at any time.</p>

@@ -161,15 +161,6 @@
                         </div>
                     </div>
 
-                    <!-- Card 3: Brand Manifesto Sign-off -->
-                    <div class="info-card brand-manifesto-card">
-                        <div class="manifesto-decor" aria-hidden="true">
-                            <img src="<?php echo get_theme_file_uri('public/assets/Logo.svg'); ?>" alt="Tattvah Logo" style="max-height: 80px; width: auto; margin: 0 auto;">
-                        </div>
-                        <p class="manifesto-lead">We look forward to hearing from you.</p>
-                        <p class="manifesto-tagline">Rooted in Tradition. Inspired by Nature. Made for Today.</p>
-                    </div>
-
                 </div>
 
                 <!-- Right Column: The Contact Form -->
@@ -230,6 +221,15 @@
                             <div id="contact-status-msg" class="contact-status-msg sl-status-msg"></div>
                         </form>
                     </div>
+                </div>
+
+                <!-- Full-Width Brand Manifesto Sign-off -->
+                <div class="info-card brand-manifesto-card" data-aos="fade-up" data-aos-delay="250">
+                    <div class="manifesto-decor" aria-hidden="true">
+                        <img src="<?php echo get_theme_file_uri('public/assets/Logo.svg'); ?>" alt="Tattvah Logo" style="max-height: 80px; width: auto; margin: 0 auto;">
+                    </div>
+                    <p class="manifesto-lead">We look forward to hearing from you.</p>
+                    <p class="manifesto-tagline">Rooted in Tradition. Inspired by Nature. Made for Today.</p>
                 </div>
 
             </div>
