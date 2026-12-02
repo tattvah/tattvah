@@ -207,139 +207,91 @@
 		<section id="bestsellers" class="fp-bestsellers">
 			<div class="fp-bestsellers__container">
 				<div class="fp-products-header">
-					<h2 class="fp-products-title">Our Products</h2>
+					<h2 class="fp-products-title">Top Picks</h2>
 					<div class="fp-products-header-divider"></div>
 				</div>
 
-				<div class="fp-bestsellers__layout">
-					<!-- Sidebar: Sort By & Product Tags -->
-					<aside class="products-sidebar fp-products-sidebar" data-aos="fade-right">
-						<div class="filter-widget" style="margin-bottom: 2rem;">
-							<h3 class="filter-title">Sort By</h3>
-							<div class="sort-form">
-								<select id="js-sort-dropdown" aria-label="Sort products">
-									<option value="date">Newest First</option>
-									<option value="price_low">Price: Low to High</option>
-									<option value="price_high">Price: High to Low</option>
-									<option value="title_asc">Name: A-Z</option>
-								</select>
-							</div>
-						</div>
+				<div class="fp-products-grid">
+					<?php
+					$product_args = [
+						'post_type' => 'product',
+						'posts_per_page' => 4,
+						'post_status' => 'publish',
+						'orderby' => 'date',
+						'order' => 'DESC',
+					];
+					$bestsellers = get_posts($product_args);
 
-						<?php
-						$fp_taxonomies = get_object_taxonomies('product', 'objects');
-						foreach ($fp_taxonomies as $tax_slug => $tax):
-							$terms = get_terms([
-								'taxonomy' => $tax_slug,
-								'hide_empty' => true,
-							]);
-							if (!empty($terms) && !is_wp_error($terms)):
-								?>
-								<div class="filter-widget">
-									<h3 class="filter-title"><?php echo esc_html($tax->label); ?></h3>
-									<ul class="filter-list">
-										<?php foreach ($terms as $term): ?>
-											<li>
-												<label class="custom-checkbox-label">
-													<input type="checkbox" class="js-tag-filter"
-														value="<?php echo esc_attr($term->slug); ?>">
-													<span><?php echo esc_html($term->name); ?></span>
-													<span class="count">(<?php echo esc_html($term->count); ?>)</span>
-												</label>
-											</li>
-										<?php endforeach; ?>
-									</ul>
-								</div>
-							<?php endif; endforeach; ?>
-					</aside>
-
-					<div class="fp-products-grid-wrapper">
-						<div class="fp-products-grid">
-							<?php
-							$product_args = [
-								'post_type' => 'product',
-								'posts_per_page' => -1,
-								'post_status' => 'publish',
-								'orderby' => 'date',
-								'order' => 'DESC',
-							];
-							$bestsellers = get_posts($product_args);
-							$rendered_count = 0;
-
-							if ($bestsellers) {
-								foreach ($bestsellers as $post) {
-									setup_postdata($post);
-									$rendered_count++;
-									$selling_price = get_field('selling_price', $post->ID);
-									$mrp = get_field('regular_price', $post->ID) ?: get_field('mrp', $post->ID);
-									$product_img = get_field('gallery_image_1', $post->ID);
-									if (is_array($product_img) && isset($product_img['url'])) {
-										$product_img = $product_img['url'];
-									} elseif (is_numeric($product_img)) {
-										$product_img = wp_get_attachment_image_url($product_img, 'large');
-									}
-									if (!$product_img && has_post_thumbnail($post->ID)) {
-										$product_img = get_the_post_thumbnail_url($post->ID, 'large');
-									}
-									// Fallback image removed per request
-									$rating = get_field('average_rating', $post->ID) ?: 5;
-									$full_stars = round(floatval($rating));
-									$empty_stars = 5 - $full_stars;
-
-									$price_num = $selling_price ? floatval($selling_price) : 0;
-									$post_date = get_the_date('Y-m-d H:i:s', $post->ID);
-									$term_slugs = [];
-									$tax_names = get_object_taxonomies(get_post_type($post->ID), 'names');
-									foreach ($tax_names as $tx_name) {
-										$p_terms = get_the_terms($post->ID, $tx_name);
-										if (!empty($p_terms) && !is_wp_error($p_terms)) {
-											foreach ($p_terms as $t) {
-												$term_slugs[] = $t->slug;
-											}
-										}
-									}
-									$tags_str = implode(',', $term_slugs);
-									?>
-									<div class="fp-product-card product-card" data-price="<?php echo esc_attr($price_num); ?>"
-										data-title="<?php echo esc_attr(strtolower(get_the_title($post->ID))); ?>"
-										data-date="<?php echo esc_attr($post_date); ?>"
-										data-tags="<?php echo esc_attr($tags_str); ?>">
-										<a href="<?php the_permalink(); ?>" class="product-img-wrapper">
-											<?php if ($product_img): ?>
-												<img src="<?php echo esc_url($product_img); ?>"
-													alt="<?php the_title_attribute(); ?>" loading="lazy">
-											<?php endif; ?>
-										</a>
-
-										<div class="product-info">
-											<div class="product-rating">
-												<?php echo str_repeat('★', $full_stars) . str_repeat('☆', $empty_stars); ?>
-											</div>
-											<h3 class="product-title">
-												<a href="<?php the_permalink(); ?>"><?php the_title(); ?></a>
-											</h3>
-											<div class="price-row">
-												<?php if ($mrp && $mrp > $selling_price): ?>
-													<span class="mrp">Rs. <?php echo number_format($mrp); ?></span>
-												<?php endif; ?>
-												<span class="selling-price">Rs.
-													<?php echo $selling_price ? number_format($selling_price) : '0'; ?></span>
-											</div>
-											<button class="add-to-cart-btn" data-id="<?php echo $post->ID; ?>"
-												data-title="<?php echo esc_attr(get_the_title()); ?>"
-												data-price="<?php echo esc_attr($selling_price ? $selling_price : 0); ?>"
-												data-image="<?php echo esc_url($product_img ? $product_img : ''); ?>">
-												Quick Add
-											</button>
-										</div>
-									</div>
-									<?php
-								}
-								wp_reset_postdata();
+					if ($bestsellers) {
+						foreach ($bestsellers as $post) {
+							setup_postdata($post);
+							$selling_price = get_field('selling_price', $post->ID);
+							$mrp = get_field('regular_price', $post->ID) ?: get_field('mrp', $post->ID);
+							$product_img = get_field('gallery_image_1', $post->ID);
+							if (is_array($product_img) && isset($product_img['url'])) {
+								$product_img = $product_img['url'];
+							} elseif (is_numeric($product_img)) {
+								$product_img = wp_get_attachment_image_url($product_img, 'large');
 							}
+							if (!$product_img && has_post_thumbnail($post->ID)) {
+								$product_img = get_the_post_thumbnail_url($post->ID, 'large');
+							}
+							$rating = get_field('average_rating', $post->ID);
+							$rating_val = $rating ? number_format(floatval($rating), 1) : '5.0';
+							$discount_pct = ($mrp && $selling_price && $mrp > $selling_price)
+								? round((($mrp - $selling_price) / $mrp) * 100)
+								: 0;
 							?>
-						</div>
-					</div>
+							<div class="fp-product-card product-card">
+								<a href="<?php the_permalink(); ?>" class="product-img-wrapper">
+									<?php if ($product_img): ?>
+										<img src="<?php echo esc_url($product_img); ?>" alt="<?php the_title_attribute(); ?>"
+											loading="lazy">
+									<?php endif; ?>
+									<?php if ($discount_pct > 0): ?>
+										<span class="fp-discount-badge"><?php echo esc_html($discount_pct); ?>% OFF</span>
+									<?php endif; ?>
+								</a>
+
+								<div class="product-info">
+									<h3 class="product-title">
+										<a href="<?php the_permalink(); ?>"><?php the_title(); ?></a>
+									</h3>
+									<div class="product-rating">
+										<span class="star-icon">★</span>
+										<span><?php echo esc_html($rating_val); ?>/5 Rating</span>
+									</div>
+									<button class="add-to-cart-btn" data-id="<?php echo $post->ID; ?>"
+										data-title="<?php echo esc_attr(get_the_title()); ?>"
+										data-price="<?php echo esc_attr($selling_price ? $selling_price : 0); ?>"
+										data-image="<?php echo esc_url($product_img ? $product_img : ''); ?>">
+										<span class="btn-label">Add to Cart</span>
+										<span class="btn-prices">
+											<?php if ($mrp && $mrp > $selling_price): ?>
+												<span class="mrp">Rs. <?php echo number_format($mrp); ?></span>
+											<?php endif; ?>
+											<span class="selling-price">Rs.
+												<?php echo $selling_price ? number_format($selling_price) : '0'; ?></span>
+										</span>
+									</button>
+								</div>
+							</div>
+							<?php
+						}
+						wp_reset_postdata();
+					}
+					?>
+				</div>
+
+				<div class="fp-bestsellers__action">
+					<a href="/products/" class="fp-btn fp-btn--primary">
+						<span>View All</span>
+						<svg class="fp-btn__arrow" width="18" height="18" viewBox="0 0 24 24" fill="none"
+							stroke="currentColor" stroke-width="2">
+							<line x1="5" y1="12" x2="19" y2="12"></line>
+							<polyline points="12 5 19 12 12 19"></polyline>
+						</svg>
+					</a>
 				</div>
 			</div>
 		</section>

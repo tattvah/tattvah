@@ -4,8 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href='/wp-content/themes/tattvah/build/product/product.css?v6'>
-    <script type="module" defer src='/wp-content/themes/tattvah/build/product/product.bundle.js?v6'></script>
+    <link rel="stylesheet" href='/wp-content/themes/tattvah/build/product/product.css?diehwjvje'>
+    <script type="module" defer src='/wp-content/themes/tattvah/build/product/product.bundle.js?diehwjvje'></script>
 
     <?php
     $homeUrl = get_home_url();
