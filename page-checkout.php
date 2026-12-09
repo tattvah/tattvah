@@ -9,8 +9,8 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Open+Sans:wght@300;400;500;600&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="/wp-content/themes/tattvah/build/frontPage/frontPage.css?v6">
-    <script type="module" defer src="/wp-content/themes/tattvah/build/checkout/checkout.bundle.js?v6"></script>
+    <link rel="stylesheet" href="/wp-content/themes/tattvah/build/frontPage/frontPage.css?v=82932">
+    <script type="module" defer src="/wp-content/themes/tattvah/build/checkout/checkout.bundle.js?v=82932"></script>
     <?php get_header(); ?>
     <div class="checkout-page-container max-w-7xl mx-auto px-4 py-20 grid grid-cols-1 lg:grid-cols-2 gap-16">
         <!-- Left Column: Billing & Shipping Details -->
