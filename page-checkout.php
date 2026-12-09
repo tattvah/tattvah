@@ -126,7 +126,7 @@
                 </div>
                 <div class="flex justify-between text-gray-700">
                     <span>Shipping</span>
-                    <span class="font-semibold text-green-700">Free</span>
+                    <span id="checkout-shipping" class="font-semibold text-green-700">Free</span>
                 </div>
                 <div
                     class="flex justify-between text-3xl font-bold text-brand-primary mt-6 pt-6 border-t border-gray-200">
@@ -141,7 +141,7 @@
                 <label
                     class="flex flex-col gap-2 cursor-pointer border border-gray-300 p-5 rounded-md hover:border-brand-primary transition-colors bg-white">
                     <div class="flex items-center gap-4">
-                        <input type="radio" name="payment_method" value="upi" class="accent-brand-primary w-6 h-6">
+                        <input type="radio" name="payment_method" value="upi" checked class="accent-brand-primary w-6 h-6">
                         <span class="text-gray-800 font-semibold text-xl">UPI (GPay, PhonePe, Paytm)</span>
                     </div>
                     <div class="text-lg text-gray-500 pl-10">Pay securely via any UPI app.</div>
@@ -155,16 +155,6 @@
                         <span class="text-gray-800 font-semibold text-xl">Credit / Debit Card / NetBanking</span>
                     </div>
                     <div class="text-lg text-gray-500 pl-10">Secure online payment gateway.</div>
-                </label>
-
-                <label
-                    class="flex flex-col gap-2 cursor-pointer border border-gray-300 p-5 rounded-md hover:border-brand-primary transition-colors bg-white">
-                    <div class="flex items-center gap-4">
-                        <input type="radio" name="payment_method" value="cod" checked
-                            class="accent-brand-primary w-6 h-6">
-                        <span class="text-gray-800 font-semibold text-xl">Cash on Delivery</span>
-                    </div>
-                    <div class="text-lg text-gray-500 pl-10">Pay with cash when your order is delivered.</div>
                 </label>
             </div>
 

@@ -5,6 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const cart = JSON.parse(localStorage.getItem('tattvah_cart')) || [];
     const itemsContainer = document.getElementById('checkout-cart-items');
     const subtotalEl = document.getElementById('checkout-subtotal');
+    const shippingEl = document.getElementById('checkout-shipping');
     const totalEl = document.getElementById('checkout-total');
     const placeOrderBtn = document.getElementById('place-order-btn');
     const checkoutForm = document.getElementById('checkout-form');
@@ -21,9 +22,9 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
     }
 
-    let total = 0;
+    let subtotal = 0;
     cart.forEach(item => {
-        total += item.price * item.quantity;
+        subtotal += item.price * item.quantity;
         itemsContainer.innerHTML += `
             <div class="flex justify-between items-center text-2xl border-b border-gray-100 pb-6">
                 <div class="flex items-center gap-6">
@@ -38,7 +39,21 @@ document.addEventListener('DOMContentLoaded', () => {
         `;
     });
 
-    if (subtotalEl) subtotalEl.innerText = 'Rs. ' + total.toLocaleString();
+    const shipping = subtotal > 0 && subtotal < 700 ? 70 : 0;
+    const total = subtotal + shipping;
+
+    if (subtotalEl) subtotalEl.innerText = 'Rs. ' + subtotal.toLocaleString();
+    if (shippingEl) {
+        if (shipping > 0) {
+            shippingEl.innerText = 'Rs. ' + shipping.toLocaleString();
+            shippingEl.classList.remove('text-green-700');
+            shippingEl.classList.add('text-gray-900');
+        } else {
+            shippingEl.innerText = 'Free';
+            shippingEl.classList.remove('text-gray-900');
+            shippingEl.classList.add('text-green-700');
+        }
+    }
     if (totalEl) totalEl.innerText = 'Rs. ' + total.toLocaleString();
 
     const shipDifferentCheckbox = document.getElementById('ship_to_different');
@@ -72,7 +87,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const name = formData.get('billing_first_name') + ' ' + formData.get('billing_last_name');
             
             const paymentMethodInput = document.querySelector('input[name="payment_method"]:checked');
-            const paymentMethod = paymentMethodInput ? paymentMethodInput.value : 'cod';
+            const paymentMethod = paymentMethodInput ? paymentMethodInput.value : 'upi';
             
             const data = new URLSearchParams();
             data.append('action', 'place_order');
@@ -102,8 +117,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 if(result.success) {
                     localStorage.removeItem('tattvah_cart');
                     itemsContainer.innerHTML = '';
-                    subtotalEl.innerText = 'Rs. 0';
-                    totalEl.innerText = 'Rs. 0';
+                    if (subtotalEl) subtotalEl.innerText = 'Rs. 0';
+                    if (shippingEl) shippingEl.innerText = 'Free';
+                    if (totalEl) totalEl.innerText = 'Rs. 0';
                     msgEl.innerText = 'Order Placed Successfully! Your Order ID is: #' + result.data.order_id;
                     msgEl.className = 'mt-6 text-center text-lg font-semibold text-green-700 block p-4 bg-green-50 border border-green-200 rounded';
                     placeOrderBtn.innerText = 'Order Placed';

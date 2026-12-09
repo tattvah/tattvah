@@ -32,6 +32,8 @@
     --header-height: 0px;
 }
 
+.sl-announcement-bar-unified,
+.sl-announcement-bar-unified *,
 .sl-header-container,
 .sl-header-container * {
     box-sizing: border-box;
@@ -62,6 +64,7 @@ body {
 
 /* Unified Top Announcement Bar */
 .sl-announcement-bar-unified {
+    font-family: 'Mulish', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background-color: var(--sl-gold-primary);
     color: #ffffff;
     text-align: center;

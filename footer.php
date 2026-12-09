@@ -1,11 +1,12 @@
-
 <footer class="sl-footer">
     <div class="sl-footer-inner">
         <div class="sl-footer-top">
             <!-- Brand Section -->
             <div class="sl-footer-brand">
                 <a href="/" class="tattvah-home sl-footer-logo-link">
-                    <img src="<?php echo get_theme_file_uri('public/assets/Logo.svg'); ?>" alt="Tattvah Logo" class="sl-footer-main-logo" style="max-height: 60px; width: auto; filter: brightness(0) invert(1);">
+                    <img src="<?php echo get_theme_file_uri('public/assets/Logo.svg'); ?>" alt="Tattvah Logo"
+                        class="sl-footer-main-logo"
+                        style="max-height: 60px; width: auto; filter: brightness(0) invert(1);">
                 </a>
                 <p class="sl-footer-desc">
                     100% natural, earth-born elements for your sacred rituals. Pure, ethical, and traditional.
@@ -53,7 +54,7 @@
                 &copy; <?php echo date('Y'); ?> Tattvah. All rights reserved.
             </span>
             <div class="sl-footer-social" style="display: flex; gap: 15px;">
-                <a href="https://www.instagram.com/tattvah.officia" target="_blank" rel="noopener noreferrer"
+                <a href="https://www.instagram.com/tattvah.official/" target="_blank" rel="noopener noreferrer"
                     aria-label="Instagram" style="color: rgba(255,255,255,0.7); transition: color 0.3s;">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                         stroke-linecap="round" stroke-linejoin="round">

@@ -23,9 +23,12 @@
                 $short_tagline = get_field('short_tagline');
                 $average_rating = get_field('average_rating');
                 $total_reviews = get_field('total_reviews');
-                $coupon_code = get_field('coupon_code');
                 $stock_status = get_field('stock_status');
                 $shipping_info = get_field('shipping_info');
+                if ($shipping_info) {
+                    $shipping_info = str_replace('â€¢', '•', $shipping_info);
+                    $shipping_info = str_ireplace(['Rs. 499', 'Rs.499', '499'], ['Rs. 699', 'Rs. 699', '699'], $shipping_info);
+                }
                 $product_sku = get_field('product_sku');
 
                 $gallery_images = [];
@@ -111,12 +114,6 @@
                                         <?php echo $selling_price ? number_format($selling_price) : '0'; ?></span>
                                 </div>
                                 <div class="sp-tax-info">(INCL. OF ALL TAXES)</div>
-
-                                <?php if ($coupon_code): ?>
-                                    <div class="sp-coupon">
-                                        Use code <strong><?php echo esc_html($coupon_code); ?></strong> at checkout
-                                    </div>
-                                <?php endif; ?>
 
                                 <?php if ($stock_status): ?>
                                     <div class="sp-stock-status <?php echo strtolower(str_replace(' ', '-', $stock_status)); ?>">

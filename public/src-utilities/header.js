@@ -22,18 +22,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // Hide Top Announcement Bar on Scroll
-    const topBar = document.getElementById('sl-top-bar');
-    if (topBar) {
-        window.addEventListener('scroll', function () {
-            if (window.scrollY > 45) {
-                topBar.classList.add('hidden-bar');
-            } else {
-                topBar.classList.remove('hidden-bar');
-            }
-        });
-    }
-
     // Mobile Drawer Open
     if (hamburgerBtn && mobileDrawer) {
         hamburgerBtn.addEventListener('click', function (e) {

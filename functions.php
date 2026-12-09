@@ -167,19 +167,21 @@ function tattvah_handle_place_order()
     $email = sanitize_email($_POST['billing_email']);
     $phone = sanitize_text_field($_POST['billing_phone']);
     $address = sanitize_textarea_field($_POST['billing_address']);
-    $payment_method = sanitize_text_field($_POST['payment_method'] ?? 'cod');
+    $payment_method = sanitize_text_field($_POST['payment_method'] ?? 'upi');
     $cart = isset($_POST['cart']) ? json_decode(stripslashes($_POST['cart']), true) : [];
 
     if (empty($name) || empty($phone) || empty($cart)) {
         wp_send_json_error(['message' => 'Invalid data. Please fill required fields.']);
     }
 
-    $total = 0;
+    $subtotal = 0;
     $order_items = '';
     foreach ($cart as $item) {
-        $total += (floatval($item['price']) * intval($item['quantity']));
+        $subtotal += (floatval($item['price']) * intval($item['quantity']));
         $order_items .= $item['title'] . ' (x' . $item['quantity'] . ') - Rs. ' . ($item['price'] * $item['quantity']) . "\n";
     }
+    $shipping = ($subtotal > 0 && $subtotal < 700) ? 70 : 0;
+    $total = $subtotal + $shipping;
 
     $post_id = wp_insert_post([
         'post_title' => 'Order by ' . $name . ' (' . current_time('mysql') . ')',

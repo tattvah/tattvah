@@ -231,10 +231,9 @@ elseif (is_page()) {
 
 <body class="font-openSans text-gray-800 bg-tattvah-bg">
 
-    <header class="header sl-header-container">
-        <!-- Unified Top Announcement Bar (Festive Animated Strip) -->
-        <div id="sl-top-bar" class="sl-announcement-bar-unified sl-gif-banner" role="region"
-            aria-label="Tattvah Natural Ritual Essentials">
+    <!-- Unified Top Announcement Bar (Festive Animated Strip) -->
+    <div id="sl-top-bar" class="sl-announcement-bar-unified sl-gif-banner" role="region"
+        aria-label="Tattvah Natural Ritual Essentials">
             <!-- Left Ornamental Border -->
             <div class="sl-gif-border sl-gif-border--left" aria-hidden="true"></div>
 
@@ -395,6 +394,8 @@ elseif (is_page()) {
             <div class="sl-gif-border sl-gif-border--right" aria-hidden="true"></div>
         </div>
 
+    <header class="header sl-header-container">
+
         <!-- Main Branding Navbar -->
         <div class="sl-main-header header-wrapper">
             <div class="sl-main-header-inner">
@@ -472,32 +473,16 @@ elseif (is_page()) {
                         </a>
                         <div class="sl-dropdown-menu">
                             <?php
-                            $post_types = ['product', 'products'];
-                            $tax_objects = [];
-                            foreach ($post_types as $pt) {
-                                $taxs = get_object_taxonomies($pt, 'objects');
-                                if (!empty($taxs)) {
-                                    $tax_objects = $taxs;
-                                    break;
-                                }
-                            }
-                            $target_tax = '';
-                            foreach ($tax_objects as $slug => $tax) {
-                                if (stripos($tax->label, 'tag') !== false || $slug === 'product_tag' || $slug === 'product-tag') {
-                                    $target_tax = $slug;
-                                    break;
-                                }
-                            }
-
-                            if ($target_tax) {
-                                $header_tags = get_terms([
-                                    'taxonomy' => $target_tax,
-                                    'hide_empty' => false,
-                                ]);
-                                if (!empty($header_tags) && !is_wp_error($header_tags)) {
-                                    foreach ($header_tags as $htag) {
-                                        echo '<a href="/products/?filter_tag=' . esc_attr($htag->slug) . '" class="sl-dropdown-link">' . esc_html($htag->name) . '</a>';
-                                    }
+                            $header_products = get_posts([
+                                'post_type'      => 'product',
+                                'post_status'    => 'publish',
+                                'posts_per_page' => -1,
+                                'orderby'        => 'title',
+                                'order'          => 'ASC',
+                            ]);
+                            if (!empty($header_products)) {
+                                foreach ($header_products as $hprod) {
+                                    echo '<a href="' . esc_url(get_permalink($hprod->ID)) . '" class="sl-dropdown-link">' . esc_html(get_the_title($hprod->ID)) . '</a>';
                                 }
                             }
                             ?>
@@ -539,9 +524,9 @@ elseif (is_page()) {
                 <li><a href="/blogs/" class="sl-drawer-link">Blogs</a></li>
                 <li><a href="/products/" class="sl-drawer-link">Shop</a></li>
                 <?php
-                if (isset($header_tags) && !empty($header_tags) && !is_wp_error($header_tags)) {
-                    foreach ($header_tags as $htag) {
-                        echo '<li><a href="/products/?filter_tag=' . esc_attr($htag->slug) . '" class="sl-drawer-sublink">- ' . esc_html($htag->name) . '</a></li>';
+                if (!empty($header_products)) {
+                    foreach ($header_products as $hprod) {
+                        echo '<li><a href="' . esc_url(get_permalink($hprod->ID)) . '" class="sl-drawer-sublink">- ' . esc_html(get_the_title($hprod->ID)) . '</a></li>';
                     }
                 }
                 ?>
