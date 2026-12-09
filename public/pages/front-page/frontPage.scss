@@ -229,26 +229,140 @@ $font-sans: 'Mulish', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Ro
 }
 
 /* ==============================================================
-   1. HERO SECTION: FULL-BLEED BACKGROUND LUXURY HERO
+   1. HERO SECTION: FULL-BLEED BACKGROUND LUXURY HERO SLIDER
    ============================================================== */
 .fp-hero {
 	position: relative;
 	min-height: clamp(520px, 72vh, 720px);
-	padding: 8rem 2.4rem;
+	padding: 0;
 	display: flex;
-	align-items: center;
+	align-items: stretch;
 	background-color: #140c08;
 	border-bottom: 1px solid $sl-border-light;
 	overflow: hidden;
 
 	@include tablet {
 		min-height: 500px;
-		padding: 6.5rem 2rem;
 	}
 
 	@include mobile {
 		min-height: 460px;
-		padding: 5.5rem 2rem;
+	}
+
+	.fp-hero-slider {
+		width: 100%;
+		min-height: inherit;
+		position: relative;
+	}
+
+	.swiper-wrapper {
+		min-height: inherit;
+	}
+
+	.fp-hero__slide {
+		position: relative;
+		min-height: clamp(520px, 72vh, 720px);
+		padding: 8rem 6.8rem;
+		display: flex;
+		align-items: center;
+		overflow: hidden;
+
+		@include tablet {
+			min-height: 500px;
+			padding: 6.5rem 5.4rem;
+		}
+
+		@include mobile {
+			min-height: 460px;
+			padding: 5.5rem 4.6rem;
+		}
+
+		&--image-only {
+			padding: 0;
+			background-color: #0b1613;
+
+			.fp-hero__bg-img {
+				object-fit: contain;
+				object-position: center;
+			}
+		}
+	}
+
+	.fp-hero__nav {
+		position: absolute;
+		top: 50%;
+		transform: translateY(-50%);
+		z-index: 10;
+		width: 4.6rem;
+		height: 4.6rem;
+		border-radius: 50%;
+		border: 1px solid rgba(244, 181, 27, 0.5);
+		background: rgba(13, 44, 34, 0.6);
+		backdrop-filter: blur(6px);
+		color: #FFFFFF;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		cursor: pointer;
+		transition: all 0.25s ease;
+
+		&:hover {
+			background: $sl-gold;
+			border-color: $sl-gold;
+			color: #140c08;
+			transform: translateY(-50%) scale(1.06);
+		}
+
+		&--prev {
+			left: 1.8rem;
+		}
+
+		&--next {
+			right: 1.8rem;
+		}
+
+		@include mobile {
+			width: 3.6rem;
+			height: 3.6rem;
+
+			&--prev {
+				left: 0.8rem;
+			}
+
+			&--next {
+				right: 0.8rem;
+			}
+
+			svg {
+				width: 18px;
+				height: 18px;
+			}
+		}
+	}
+
+	.fp-hero__pagination {
+		position: absolute;
+		bottom: 2rem;
+		left: 0;
+		right: 0;
+		z-index: 10;
+		display: flex;
+		justify-content: center;
+		gap: 0.8rem;
+
+		.swiper-pagination-bullet {
+			width: 10px;
+			height: 10px;
+			background: rgba(255, 255, 255, 0.45);
+			opacity: 1;
+			transition: all 0.25s ease;
+		}
+
+		.swiper-pagination-bullet-active {
+			background: $sl-gold;
+			width: 26px;
+			border-radius: 6px;
+		}
 	}
 
 	.fp-hero__bg-img {

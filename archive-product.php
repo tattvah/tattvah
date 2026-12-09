@@ -55,45 +55,6 @@
         </div>
 
         <div class="products-container">
-            <!-- Sidebar -->
-            <aside class="products-sidebar" data-aos="fade-right">
-                <div class="filter-widget" style="margin-bottom: 2rem;">
-                    <h3 class="filter-title">Sort By</h3>
-                    <div class="sort-form">
-                        <select id="js-sort-dropdown">
-                            <option value="date">Newest First</option>
-                            <option value="price_low">Price: Low to High</option>
-                            <option value="price_high">Price: High to Low</option>
-                            <option value="title_asc">Name: A-Z</option>
-                        </select>
-                    </div>
-                </div>
-
-                <?php foreach ($taxonomies as $tax_slug => $tax):
-                    $terms = get_terms([
-                        'taxonomy' => $tax_slug,
-                        'hide_empty' => true,
-                    ]);
-                    if (!empty($terms) && !is_wp_error($terms)):
-                        ?>
-                        <div class="filter-widget">
-                            <h3 class="filter-title"><?php echo esc_html($tax->label); ?></h3>
-                            <ul class="filter-list">
-                                <?php foreach ($terms as $term): ?>
-                                    <li>
-                                        <label class="custom-checkbox-label">
-                                            <input type="checkbox" class="js-tag-filter"
-                                                value="<?php echo esc_attr($term->slug); ?>">
-                                            <?php echo esc_html($term->name); ?> <span
-                                                class="count">(<?php echo $term->count; ?>)</span>
-                                        </label>
-                                    </li>
-                                <?php endforeach; ?>
-                            </ul>
-                        </div>
-                    <?php endif; endforeach; ?>
-            </aside>
-
             <!-- Products Grid -->
             <div class="products-grid-wrapper">
                 <?php if ($all_products->have_posts()): ?>

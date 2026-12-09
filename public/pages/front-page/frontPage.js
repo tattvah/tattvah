@@ -1,8 +1,31 @@
 import './frontPage.scss';
 import './../../src-utilities/header';
 import './../../src-utilities/footer';
+import Swiper from 'swiper/bundle';
+import 'swiper/css/bundle';
 
 document.addEventListener("DOMContentLoaded", function () {
+    // Hero Banner Slider (Autoplay + Manual Arrows)
+    if (document.querySelector('.fp-hero-slider')) {
+        new Swiper('.fp-hero-slider', {
+            loop: true,
+            speed: 800,
+            autoplay: {
+                delay: 5000,
+                disableOnInteraction: false,
+                pauseOnMouseEnter: true,
+            },
+            navigation: {
+                nextEl: '.fp-hero__nav--next',
+                prevEl: '.fp-hero__nav--prev',
+            },
+            pagination: {
+                el: '.fp-hero__pagination',
+                clickable: true,
+            },
+        });
+    }
+
     // Newsletter Form Submission Logic
     const newsletterForm = document.getElementById('tattvah-newsletter-form');
     const submitBtn = document.getElementById('tattvah-newsletter-submit');

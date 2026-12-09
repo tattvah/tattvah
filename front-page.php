@@ -22,43 +22,100 @@
 	<main class="tattvah-home-page">
 
 		<!-- ==============================================================
-			 1. HERO SECTION: FULL-BLEED BACKGROUND LUXURY HERO
+			 1. HERO SECTION: FULL-BLEED BACKGROUND LUXURY HERO SLIDER
 			 ============================================================== -->
 		<section class="fp-hero">
-			<img src="https://m.media-amazon.com/images/I/61V5ueewtaL.jpg"
-				alt="Pure Handcrafted Dhoop Cones and Sacred Rituals" class="fp-hero__bg-img" fetchpriority="high">
-			<div class="fp-hero__scrim" aria-hidden="true"></div>
+			<?php
+			$hero_slides = [
+				[
+					'image'     => 'https://tattvah.com/wp-content/uploads/2026/12/banner-1.jpeg',
+					'alt'       => 'Pure Handcrafted Sacred Rituals and Botanical Incense',
+					'show_text' => true,
+					'is_h1'     => true,
+				],
+				[
+					'image'     => 'https://tattvah.com/wp-content/uploads/2026/12/banner-3.jpg.jpeg',
+					'alt'       => 'Tattvah Sambrani Havan Cups and Dhoop Cones',
+					'show_text' => true,
+					'is_h1'     => false,
+				],
+				[
+					'image'     => 'https://tattvah.com/wp-content/uploads/2026/12/banner-2.png',
+					'alt'       => 'Tattvah New Year Special Offer - Get a Free Gift on Your Purchase',
+					'show_text' => false,
+					'is_h1'     => false,
+				],
+			];
+			?>
+			<div class="swiper fp-hero-slider">
+				<div class="swiper-wrapper">
+					<?php foreach ($hero_slides as $index => $slide): ?>
+						<div class="swiper-slide fp-hero__slide<?php echo $slide['show_text'] ? '' : ' fp-hero__slide--image-only'; ?>">
+							<img src="<?php echo esc_url($slide['image']); ?>"
+								alt="<?php echo esc_attr($slide['alt']); ?>"
+								class="fp-hero__bg-img"
+								<?php echo $index === 0 ? 'fetchpriority="high"' : ''; ?>>
 
-			<div class="fp-hero__container">
-				<!-- Left Column: Manifesto & Conversion Gateway -->
-				<div class="fp-hero__content">
-					<div class="fp-badge">
-						<span class="fp-badge__icon">✦</span>
-						100% Pure &amp; Charcoal-Free Botanicals
-					</div>
-					<h1 class="fp-hero__title">
-						Sacred Rituals.<br>
-						<span class="fp-hero__title-accent">Naturally Reimagined.</span>
-					</h1>
-					<p class="fp-hero__lead">
-						Handcrafted from sacred temple flowers, pure natural resins, and therapeutic botanical oils.
-						Zero charcoal, zero toxic fumes — born to sanctify your living spaces with pure devotion.
-					</p>
+							<?php if ($slide['show_text']): ?>
+								<div class="fp-hero__scrim" aria-hidden="true"></div>
 
-					<div class="fp-hero__actions">
-						<a href="#bestsellers" class="fp-btn fp-btn--primary">
-							<span>Shop Bestsellers</span>
-							<svg class="fp-btn__arrow" width="18" height="18" viewBox="0 0 24 24" fill="none"
-								stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-								<line x1="5" y1="12" x2="19" y2="12"></line>
-								<polyline points="12 5 19 12 12 19"></polyline>
-							</svg>
-						</a>
-						<a href="/about-us/" class="fp-btn fp-btn--outline">
-							<span>Our Sacred Story</span>
-						</a>
-					</div>
+								<div class="fp-hero__container">
+									<!-- Left Column: Manifesto & Conversion Gateway -->
+									<div class="fp-hero__content">
+										<div class="fp-badge">
+											<span class="fp-badge__icon">✦</span>
+											100% Pure &amp; Charcoal-Free Botanicals
+										</div>
+										<?php if ($slide['is_h1']): ?>
+											<h1 class="fp-hero__title">
+												Sacred Rituals.<br>
+												<span class="fp-hero__title-accent">Naturally Reimagined.</span>
+											</h1>
+										<?php else: ?>
+											<h2 class="fp-hero__title">
+												Sacred Rituals.<br>
+												<span class="fp-hero__title-accent">Naturally Reimagined.</span>
+											</h2>
+										<?php endif; ?>
+										<p class="fp-hero__lead">
+											Handcrafted from sacred temple flowers, pure natural resins, and therapeutic botanical oils.
+											Zero charcoal, zero toxic fumes — born to sanctify your living spaces with pure devotion.
+										</p>
+
+										<div class="fp-hero__actions">
+											<a href="#bestsellers" class="fp-btn fp-btn--primary">
+												<span>Shop Bestsellers</span>
+												<svg class="fp-btn__arrow" width="18" height="18" viewBox="0 0 24 24" fill="none"
+													stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+													<line x1="5" y1="12" x2="19" y2="12"></line>
+													<polyline points="12 5 19 12 12 19"></polyline>
+												</svg>
+											</a>
+											<a href="/about-us/" class="fp-btn fp-btn--outline">
+												<span>Our Sacred Story</span>
+											</a>
+										</div>
+									</div>
+								</div>
+							<?php endif; ?>
+						</div>
+					<?php endforeach; ?>
 				</div>
+
+				<!-- Manual Navigation Arrows -->
+				<button type="button" class="fp-hero__nav fp-hero__nav--prev" aria-label="Previous slide">
+					<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+						<polyline points="15 18 9 12 15 6"></polyline>
+					</svg>
+				</button>
+				<button type="button" class="fp-hero__nav fp-hero__nav--next" aria-label="Next slide">
+					<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+						<polyline points="9 18 15 12 9 6"></polyline>
+					</svg>
+				</button>
+
+				<!-- Pagination Dots -->
+				<div class="fp-hero__pagination"></div>
 			</div>
 		</section>
 
