@@ -28,33 +28,32 @@
 			<?php
 			$hero_slides = [
 				[
-					'image'     => 'https://tattvah.com/wp-content/uploads/2026/12/banner-1.jpeg',
-					'alt'       => 'Pure Handcrafted Sacred Rituals and Botanical Incense',
+					'image' => 'https://tattvah.com/wp-content/uploads/2026/12/home-banner-1.jpg.jpeg',
+					'alt' => 'Pure Handcrafted Sacred Rituals and Botanical Incense',
 					'show_text' => true,
-					'is_h1'     => true,
+					'is_h1' => true,
 				],
 				[
-					'image'     => 'https://tattvah.com/wp-content/uploads/2026/12/banner-3.jpg.jpeg',
-					'alt'       => 'Tattvah Sambrani Havan Cups and Dhoop Cones',
+					'image' => 'https://tattvah.com/wp-content/uploads/2026/12/home-banner-2.jpg.jpeg',
+					'alt' => 'Tattvah Sambrani Havan Cups and Dhoop Cones',
 					'show_text' => true,
-					'is_h1'     => false,
+					'is_h1' => false,
 				],
 				[
-					'image'     => 'https://tattvah.com/wp-content/uploads/2026/12/banner-2.png',
-					'alt'       => 'Tattvah New Year Special Offer - Get a Free Gift on Your Purchase',
+					'image' => 'https://tattvah.com/wp-content/uploads/2026/12/home-banner-3.jpg.jpeg',
+					'alt' => 'Tattvah New Year Special Offer - Get a Free Gift on Your Purchase',
 					'show_text' => false,
-					'is_h1'     => false,
+					'is_h1' => false,
 				],
 			];
 			?>
 			<div class="swiper fp-hero-slider">
 				<div class="swiper-wrapper">
 					<?php foreach ($hero_slides as $index => $slide): ?>
-						<div class="swiper-slide fp-hero__slide<?php echo $slide['show_text'] ? '' : ' fp-hero__slide--image-only'; ?>">
-							<img src="<?php echo esc_url($slide['image']); ?>"
-								alt="<?php echo esc_attr($slide['alt']); ?>"
-								class="fp-hero__bg-img"
-								<?php echo $index === 0 ? 'fetchpriority="high"' : ''; ?>>
+						<div
+							class="swiper-slide fp-hero__slide<?php echo $slide['show_text'] ? '' : ' fp-hero__slide--image-only'; ?>">
+							<img src="<?php echo esc_url($slide['image']); ?>" alt="<?php echo esc_attr($slide['alt']); ?>"
+								class="fp-hero__bg-img" <?php echo $index === 0 ? 'fetchpriority="high"' : ''; ?>>
 
 							<?php if ($slide['show_text']): ?>
 								<div class="fp-hero__scrim" aria-hidden="true"></div>
@@ -78,15 +77,18 @@
 											</h2>
 										<?php endif; ?>
 										<p class="fp-hero__lead">
-											Handcrafted from sacred temple flowers, pure natural resins, and therapeutic botanical oils.
-											Zero charcoal, zero toxic fumes — born to sanctify your living spaces with pure devotion.
+											Handcrafted from sacred temple flowers, pure natural resins, and therapeutic
+											botanical oils.
+											Zero charcoal, zero toxic fumes — born to sanctify your living spaces with pure
+											devotion.
 										</p>
 
 										<div class="fp-hero__actions">
 											<a href="#bestsellers" class="fp-btn fp-btn--primary">
 												<span>Shop Bestsellers</span>
-												<svg class="fp-btn__arrow" width="18" height="18" viewBox="0 0 24 24" fill="none"
-													stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+												<svg class="fp-btn__arrow" width="18" height="18" viewBox="0 0 24 24"
+													fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+													stroke-linejoin="round">
 													<line x1="5" y1="12" x2="19" y2="12"></line>
 													<polyline points="12 5 19 12 12 19"></polyline>
 												</svg>
@@ -104,12 +106,14 @@
 
 				<!-- Manual Navigation Arrows -->
 				<button type="button" class="fp-hero__nav fp-hero__nav--prev" aria-label="Previous slide">
-					<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+					<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+						stroke-linecap="round" stroke-linejoin="round">
 						<polyline points="15 18 9 12 15 6"></polyline>
 					</svg>
 				</button>
 				<button type="button" class="fp-hero__nav fp-hero__nav--next" aria-label="Next slide">
-					<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+					<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+						stroke-linecap="round" stroke-linejoin="round">
 						<polyline points="9 18 15 12 9 6"></polyline>
 					</svg>
 				</button>

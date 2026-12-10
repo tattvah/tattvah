@@ -39,7 +39,7 @@
                 <!-- Editorial Cinematic Image Frame -->
                 <div class="about-hero__frame-container" data-aos="fade-up" data-aos-delay="150">
                     <div class="about-hero__frame">
-                        <img src="<?php echo get_theme_file_uri('public/assets/about/about-hero-ritual.jpg'); ?>"
+                        <img src="https://tattvah.com/wp-content/uploads/2026/12/about-us-1.jpg.jpeg"
                             alt="Sacred Indian morning incense rituals with brass burner and fresh marigolds"
                             class="about-hero__image" fetchpriority="high">
                         <div class="about-hero__caption-card">
@@ -63,7 +63,7 @@
                     <!-- Left Column: Documentary Craft Visual & Client Spark Question -->
                     <div class="story-quote-card" data-aos="fade-right">
                         <div class="craft-img-frame">
-                            <img src="<?php echo get_theme_file_uri('public/assets/about/about-craft-hands.jpg'); ?>"
+                            <img src="https://tattvah.com/wp-content/uploads/2026/12/about-us-2.jpg.jpeg"
                                 alt="Indian craftswoman hand-rolling botanical incense in traditional workshop"
                                 class="craft-img">
                             <span class="craft-badge">Hand-Rolled in Small Batches</span>
