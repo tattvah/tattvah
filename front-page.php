@@ -10,9 +10,9 @@
 		href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Mulish:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap"
 		rel="stylesheet">
 
-	<link rel="stylesheet" href="<?php echo get_theme_file_uri('/build/frontPage/frontPage.css'); ?>?v=82932">
+	<link rel="stylesheet" href="<?php echo get_theme_file_uri('/build/frontPage/frontPage.css'); ?>?v=82934">
 	<script type="module" defer
-		src="<?php echo get_theme_file_uri('/build/frontPage/frontPage.bundle.js'); ?>?v=82932"></script>
+		src="<?php echo get_theme_file_uri('/build/frontPage/frontPage.bundle.js'); ?>?v=82934"></script>
 
 	<?php
 	$homeUrl = get_home_url();
@@ -322,19 +322,35 @@
 										<span class="star-icon">★</span>
 										<span><?php echo esc_html($rating_val); ?>/5 Rating</span>
 									</div>
-									<button class="add-to-cart-btn" data-id="<?php echo $post->ID; ?>"
-										data-title="<?php echo esc_attr(get_the_title()); ?>"
-										data-price="<?php echo esc_attr($selling_price ? $selling_price : 0); ?>"
-										data-image="<?php echo esc_url($product_img ? $product_img : ''); ?>">
-										<span class="btn-label">Add to Cart</span>
-										<span class="btn-prices">
-											<?php if ($mrp && $mrp > $selling_price): ?>
-												<span class="mrp">Rs. <?php echo number_format($mrp); ?></span>
-											<?php endif; ?>
-											<span class="selling-price">Rs.
-												<?php echo $selling_price ? number_format($selling_price) : '0'; ?></span>
-										</span>
-									</button>
+									<?php
+									$fp_stock_qty = function_exists('tattvah_get_product_stock_qty') ? tattvah_get_product_stock_qty($post->ID) : null;
+									$fp_in_stock = function_exists('tattvah_is_product_in_stock') ? tattvah_is_product_in_stock($post->ID) : true;
+									?>
+									<?php if ($fp_in_stock): ?>
+										<button class="add-to-cart-btn" data-id="<?php echo $post->ID; ?>"
+											data-title="<?php echo esc_attr(get_the_title()); ?>"
+											data-price="<?php echo esc_attr($selling_price ? $selling_price : 0); ?>"
+											data-image="<?php echo esc_url($product_img ? $product_img : ''); ?>"
+											<?php echo $fp_stock_qty !== null ? 'data-stock="' . esc_attr($fp_stock_qty) . '"' : ''; ?>>
+											<span class="btn-label">Add to Cart</span>
+											<span class="btn-prices">
+												<?php if ($mrp && $mrp > $selling_price): ?>
+													<span class="mrp">Rs. <?php echo number_format($mrp); ?></span>
+												<?php endif; ?>
+												<span class="selling-price">Rs.
+													<?php echo $selling_price ? number_format($selling_price) : '0'; ?></span>
+											</span>
+										</button>
+									<?php else: ?>
+										<button type="button" class="add-to-cart-btn" disabled
+											style="opacity:0.55;cursor:not-allowed;background:#9ca3af;border-color:#9ca3af;">
+											<span class="btn-label">Out of Stock</span>
+											<span class="btn-prices">
+												<span class="selling-price">Rs.
+													<?php echo $selling_price ? number_format($selling_price) : '0'; ?></span>
+											</span>
+										</button>
+									<?php endif; ?>
 								</div>
 							</div>
 							<?php

@@ -59,16 +59,35 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnPlus = document.querySelector('.qty-plus');
 
     if (qtyInput && btnMinus && btnPlus) {
+        const getMaxStock = () => {
+            const rawMax = qtyInput.getAttribute('max');
+            const parsed = rawMax ? parseInt(rawMax, 10) : NaN;
+            return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+        };
+
         btnMinus.addEventListener('click', () => {
-            let val = parseInt(qtyInput.value) || 1;
+            let val = parseInt(qtyInput.value, 10) || 1;
             if (val > 1) {
                 qtyInput.value = val - 1;
             }
         });
 
         btnPlus.addEventListener('click', () => {
-            let val = parseInt(qtyInput.value) || 1;
+            let val = parseInt(qtyInput.value, 10) || 1;
+            const maxStock = getMaxStock();
+            if (maxStock !== null && val >= maxStock) {
+                qtyInput.value = maxStock;
+                return;
+            }
             qtyInput.value = val + 1;
+        });
+
+        qtyInput.addEventListener('change', () => {
+            let val = parseInt(qtyInput.value, 10) || 1;
+            if (val < 1) val = 1;
+            const maxStock = getMaxStock();
+            if (maxStock !== null && val > maxStock) val = maxStock;
+            qtyInput.value = val;
         });
     }
 

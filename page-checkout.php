@@ -9,8 +9,8 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Open+Sans:wght@300;400;500;600&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="/wp-content/themes/tattvah/build/frontPage/frontPage.css?v=82932">
-    <script type="module" defer src="/wp-content/themes/tattvah/build/checkout/checkout.bundle.js?v=82932"></script>
+    <link rel="stylesheet" href="/wp-content/themes/tattvah/build/frontPage/frontPage.css?v=82935">
+    <script type="module" defer src="/wp-content/themes/tattvah/build/checkout/checkout.bundle.js?v=82935"></script>
     <?php get_header(); ?>
     <div class="checkout-page-container max-w-7xl mx-auto px-4 py-20 grid grid-cols-1 lg:grid-cols-2 gap-16">
         <!-- Left Column: Billing & Shipping Details -->
@@ -49,16 +49,28 @@
                         class="w-full border border-solid border-gray-300 bg-white p-4 text-xl rounded-md focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary"></textarea>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <?php $tattvah_states = function_exists('tattvah_get_indian_states') ? tattvah_get_indian_states() : array(); ?>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div>
+                        <label class="block text-xl font-semibold text-gray-700 mb-2">State *</label>
+                        <select name="billing_state" id="billing_state" required style="appearance: auto;"
+                            class="w-full border border-solid border-gray-300 bg-white p-4 text-xl rounded-md focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary">
+                            <option value="">Select State</option>
+                            <?php foreach ($tattvah_states as $state_name): ?>
+                                <option value="<?php echo esc_attr($state_name); ?>"><?php echo esc_html($state_name); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
                     <div>
                         <label class="block text-xl font-semibold text-gray-700 mb-2">Town / City *</label>
-                        <input type="text" name="billing_city" required
+                        <input type="text" name="billing_city" id="billing_city" required
                             class="w-full border border-solid border-gray-300 bg-white p-4 text-xl rounded-md focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary">
                     </div>
                     <div>
                         <label class="block text-xl font-semibold text-gray-700 mb-2">PIN Code *</label>
-                        <input type="text" name="billing_postcode" required
+                        <input type="text" name="billing_postcode" id="billing_postcode" required maxlength="6" pattern="[1-9][0-9]{5}"
                             class="w-full border border-solid border-gray-300 bg-white p-4 text-xl rounded-md focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary">
+                        <p id="billing-pincode-status" class="mt-2 text-base font-medium hidden"></p>
                     </div>
                 </div>
 
@@ -88,16 +100,27 @@
                         <textarea name="shipping_address" rows="3"
                             class="w-full border border-solid border-gray-300 bg-white p-4 text-xl rounded-md focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary"></textarea>
                     </div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
                         <div>
-                            <label class="block text-xl font-semibold text-gray-700 mb-2">Town / City</label>
-                            <input type="text" name="shipping_city"
+                            <label class="block text-xl font-semibold text-gray-700 mb-2">State *</label>
+                            <select name="shipping_state" id="shipping_state" style="appearance: auto;"
+                                class="w-full border border-solid border-gray-300 bg-white p-4 text-xl rounded-md focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary">
+                                <option value="">Select State</option>
+                                <?php foreach ($tattvah_states as $state_name): ?>
+                                    <option value="<?php echo esc_attr($state_name); ?>"><?php echo esc_html($state_name); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xl font-semibold text-gray-700 mb-2">Town / City *</label>
+                            <input type="text" name="shipping_city" id="shipping_city"
                                 class="w-full border border-solid border-gray-300 bg-white p-4 text-xl rounded-md focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary">
                         </div>
                         <div>
-                            <label class="block text-xl font-semibold text-gray-700 mb-2">PIN Code</label>
-                            <input type="text" name="shipping_postcode"
+                            <label class="block text-xl font-semibold text-gray-700 mb-2">PIN Code *</label>
+                            <input type="text" name="shipping_postcode" id="shipping_postcode" maxlength="6" pattern="[1-9][0-9]{5}"
                                 class="w-full border border-solid border-gray-300 bg-white p-4 text-xl rounded-md focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary">
+                            <p id="shipping-pincode-status" class="mt-2 text-base font-medium hidden"></p>
                         </div>
                     </div>
                 </div>
@@ -128,6 +151,7 @@
                     <span>Shipping</span>
                     <span id="checkout-shipping" class="font-semibold text-green-700">Free</span>
                 </div>
+                <p id="checkout-shipping-note" class="text-base text-gray-500 hidden"></p>
                 <div
                     class="flex justify-between text-3xl font-bold text-brand-primary mt-6 pt-6 border-t border-gray-200">
                     <span>Total</span>
@@ -163,6 +187,21 @@
                 Place Order
             </button>
             <div id="checkout-message" class="mt-6 text-center text-lg font-semibold hidden"></div>
+        </div>
+    </div>
+
+    <!-- Full-Screen Payment Processing Loader -->
+    <div id="tattvah-payment-overlay"
+        class="fixed inset-0 z-[99999] hidden items-center justify-center bg-black/60 backdrop-blur-sm px-4"
+        role="status" aria-live="polite">
+        <div class="bg-white rounded-xl shadow-2xl border border-gray-200 max-w-md w-full p-10 text-center">
+            <div class="w-16 h-16 mx-auto mb-6 rounded-full border-4 border-gray-200 border-t-brand-primary animate-spin"></div>
+            <h3 id="tattvah-loader-title" class="text-2xl font-lora font-semibold text-brand-primary mb-2">
+                Processing Payment...
+            </h3>
+            <p id="tattvah-loader-subtitle" class="text-lg text-gray-600 leading-relaxed">
+                Please wait while we verify your payment and confirm your order. Do not refresh or close this window.
+            </p>
         </div>
     </div>
 

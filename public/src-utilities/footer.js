@@ -11,10 +11,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let cart = JSON.parse(localStorage.getItem('tattvah_cart')) || [];
 
-    const saveCart = () => {
+    const saveCart = (notifyCheckout = true) => {
         localStorage.setItem('tattvah_cart', JSON.stringify(cart));
         renderCart();
+        if (notifyCheckout) {
+            window.dispatchEvent(new CustomEvent('tattvah:cart-updated', {
+                detail: { cart: cart.map((it) => ({ ...it })) },
+            }));
+        }
     };
+
+    window.addEventListener('tattvah:sync-cart-drawer', () => {
+        cart = JSON.parse(localStorage.getItem('tattvah_cart')) || [];
+        renderCart();
+    });
 
     const toggleCart = (show = true) => {
         if (!cartDrawer || !cartBackdrop) return;
@@ -37,12 +47,25 @@ document.addEventListener('DOMContentLoaded', () => {
     if (cartClose) cartClose.addEventListener('click', () => toggleCart(false));
     if (cartBackdrop) cartBackdrop.addEventListener('click', () => toggleCart(false));
 
-    window.addToCart = (id, title, price, image, qty = 1) => {
+    window.addToCart = (id, title, price, image, qty = 1, maxStock = null) => {
+        const cleanQty = Math.max(1, parseInt(qty, 10) || 1);
+        const cap = Number.isFinite(Number(maxStock)) && Number(maxStock) > 0 ? Number(maxStock) : null;
         const existing = cart.find(i => i.id === id);
-        if(existing) {
-            existing.quantity += qty;
+        if (existing) {
+            const nextQty = existing.quantity + cleanQty;
+            const activeCap = cap !== null ? cap : (Number.isFinite(Number(existing.maxStock)) && Number(existing.maxStock) > 0 ? Number(existing.maxStock) : null);
+            existing.quantity = activeCap !== null ? Math.min(activeCap, nextQty) : nextQty;
+            if (cap !== null) existing.maxStock = cap;
         } else {
-            cart.push({id, title, price: parseFloat(price), image, quantity: qty});
+            const item = {
+                id,
+                title,
+                price: parseFloat(price),
+                image,
+                quantity: cap !== null ? Math.min(cap, cleanQty) : cleanQty,
+            };
+            if (cap !== null) item.maxStock = cap;
+            cart.push(item);
         }
         saveCart();
         toggleCart(true);
@@ -50,9 +73,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     window.updateCartQty = (id, change) => {
         const item = cart.find(i => i.id === id);
-        if(item) {
-            item.quantity += change;
-            if(item.quantity <= 0) {
+        if (item) {
+            let nextQty = item.quantity + change;
+            if (change > 0 && Number.isFinite(Number(item.maxStock)) && Number(item.maxStock) > 0) {
+                nextQty = Math.min(Number(item.maxStock), nextQty);
+            }
+            item.quantity = nextQty;
+            if (item.quantity <= 0) {
                 cart = cart.filter(i => i.id !== id);
             }
             saveCart();
@@ -103,12 +130,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const btn = e.target.closest('.add-to-cart-btn');
         if(btn) {
             e.preventDefault();
+            if (btn.disabled) return;
             const id = btn.dataset.id;
             const title = btn.dataset.title;
             const price = btn.dataset.price;
             const image = btn.dataset.image;
+            const maxStock = btn.dataset.stock ? parseInt(btn.dataset.stock, 10) : null;
             if(id && title && price && image) {
-                window.addToCart(id, title, price, image);
+                window.addToCart(id, title, price, image, 1, maxStock);
             }
         }
     });

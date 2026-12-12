@@ -4,8 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href='/wp-content/themes/tattvah/build/product/product.css?v=82932'>
-    <script type="module" defer src='/wp-content/themes/tattvah/build/product/product.bundle.js?v=82932'></script>
+    <link rel="stylesheet" href='/wp-content/themes/tattvah/build/product/product.css?v=82934'>
+    <script type="module" defer src='/wp-content/themes/tattvah/build/product/product.bundle.js?v=82934'></script>
 
     <?php
     $homeUrl = get_home_url();
@@ -23,7 +23,13 @@
                 $short_tagline = get_field('short_tagline');
                 $average_rating = get_field('average_rating');
                 $total_reviews = get_field('total_reviews');
-                $stock_status = get_field('stock_status');
+                $stock_qty = function_exists('tattvah_get_product_stock_qty') ? tattvah_get_product_stock_qty(get_the_ID()) : null;
+                $is_in_stock = function_exists('tattvah_is_product_in_stock') ? tattvah_is_product_in_stock(get_the_ID()) : true;
+                if ($stock_qty !== null && function_exists('tattvah_format_stock_status_label')) {
+                    $stock_status = tattvah_format_stock_status_label($stock_qty);
+                } elseif (!$is_in_stock && !$stock_status) {
+                    $stock_status = 'Out of Stock';
+                }
                 $shipping_info = get_field('shipping_info');
                 if ($shipping_info) {
                     $shipping_info = str_replace('â€¢', '•', $shipping_info);
@@ -116,58 +122,73 @@
                                 <div class="sp-tax-info">(INCL. OF ALL TAXES)</div>
 
                                 <?php if ($stock_status): ?>
-                                    <div class="sp-stock-status <?php echo strtolower(str_replace(' ', '-', $stock_status)); ?>">
+                                    <div class="sp-stock-status <?php echo $is_in_stock ? 'in-stock' : 'out-of-stock'; ?>">
                                         <?php echo esc_html($stock_status); ?>
                                     </div>
                                 <?php endif; ?>
 
-                                <div class="sp-actions">
-                                    <div class="sp-qty-selector">
-                                        <button type="button" class="qty-btn qty-minus">-</button>
-                                        <input type="number" class="qty-input" value="1" min="1">
-                                        <button type="button" class="qty-btn qty-plus">+</button>
+                                <?php if ($is_in_stock): ?>
+                                    <div class="sp-actions">
+                                        <div class="sp-qty-selector">
+                                            <button type="button" class="qty-btn qty-minus">-</button>
+                                            <input type="number" class="qty-input" value="1" min="1"<?php echo $stock_qty !== null ? ' max="' . esc_attr($stock_qty) . '"' : ''; ?>>
+                                            <button type="button" class="qty-btn qty-plus">+</button>
+                                        </div>
+                                        <div class="sp-buttons">
+                                            <button type="button" class="sp-add-to-cart" onclick="
+                                                    const qtyInputEl = document.querySelector('.qty-input');
+                                                    const maxStock = qtyInputEl && qtyInputEl.getAttribute('max') ? parseInt(qtyInputEl.getAttribute('max'), 10) : null;
+                                                    let qty = Math.max(1, parseInt(qtyInputEl ? qtyInputEl.value : '1', 10) || 1);
+                                                    if (maxStock !== null && qty > maxStock) qty = maxStock;
+                                                    const id = '<?php echo get_the_ID(); ?>';
+                                                    const title = '<?php echo esc_attr(addslashes(get_the_title())); ?>';
+                                                    const price = <?php echo $selling_price ? $selling_price : 0; ?>;
+                                                    const image = '<?php echo esc_url($gallery_images[0] ?? ''); ?>';
+                                                    if (typeof window.addToCart === 'function') {
+                                                        window.addToCart(id, title, price, image, qty, maxStock);
+                                                    } else {
+                                                        let cart = JSON.parse(localStorage.getItem('tattvah_cart')) || [];
+                                                        let existing = cart.find(item => item.id === id);
+                                                        if (existing) {
+                                                            existing.quantity = maxStock !== null ? Math.min(maxStock, existing.quantity + qty) : (existing.quantity + qty);
+                                                        } else {
+                                                            cart.push({id, title, price: parseFloat(price), image, quantity: qty});
+                                                        }
+                                                        localStorage.setItem('tattvah_cart', JSON.stringify(cart));
+                                                    }
+                                                ">
+                                                Add to Cart
+                                            </button>
+                                            <button type="button" class="sp-buy-now" onclick="
+                                                    const qtyInputEl2 = document.querySelector('.qty-input');
+                                                    const maxStock2 = qtyInputEl2 && qtyInputEl2.getAttribute('max') ? parseInt(qtyInputEl2.getAttribute('max'), 10) : null;
+                                                    let qty2 = Math.max(1, parseInt(qtyInputEl2 ? qtyInputEl2.value : '1', 10) || 1);
+                                                    if (maxStock2 !== null && qty2 > maxStock2) qty2 = maxStock2;
+                                                    const id2 = '<?php echo get_the_ID(); ?>';
+                                                    let cart2 = JSON.parse(localStorage.getItem('tattvah_cart')) || [];
+                                                    let existing2 = cart2.find(item => item.id === id2);
+                                                    if (existing2) {
+                                                        existing2.quantity = maxStock2 !== null ? Math.min(maxStock2, existing2.quantity + qty2) : (existing2.quantity + qty2);
+                                                    } else {
+                                                        cart2.push({id: id2, title: '<?php echo esc_attr(addslashes(get_the_title())); ?>', price: <?php echo $selling_price ? $selling_price : 0; ?>, image: '<?php echo esc_url($gallery_images[0] ?? ''); ?>', quantity: qty2});
+                                                    }
+                                                    localStorage.setItem('tattvah_cart', JSON.stringify(cart2));
+                                                    window.location.href = '/checkout/';
+                                                ">
+                                                Buy Now
+                                            </button>
+                                        </div>
                                     </div>
-                                    <div class="sp-buttons">
-                                        <button class="sp-add-to-cart" onclick="
-                                                const qty = parseInt(document.querySelector('.qty-input').value) || 1;
-                                                const id = '<?php echo get_the_ID(); ?>';
-                                                const title = '<?php echo esc_attr(addslashes(get_the_title())); ?>';
-                                                const price = <?php echo $selling_price ? $selling_price : 0; ?>;
-                                                const image = '<?php echo esc_url($gallery_images[0] ?? ''); ?>';
-                                                for(let i=0; i<qty; i++) {
-                                                    if(i === qty - 1) window.addToCart(id, title, price, image);
-                                                    else window.addToCart(id, title, price, image); // Wait, addToCart handles quantity if it already exists, but it adds 1 each time. 
-                                                }
-                                                // Wait, we need a better way. Let's just update the cart array directly if multiple qty
-                                                let cart = JSON.parse(localStorage.getItem('tattvah_cart')) || [];
-                                                let existing = cart.find(item => item.id === id);
-                                                if(existing) {
-                                                    existing.quantity += qty;
-                                                } else {
-                                                    cart.push({id, title, price: parseFloat(price), image, quantity: qty});
-                                                }
-                                                localStorage.setItem('tattvah_cart', JSON.stringify(cart));
-                                                // Trigger global render if we can, or reload. Wait, the footer has renderCart()! Let's trigger a custom event or just use the global addToCart, but addToCart only adds 1. Let's redefine it in footer? Yes, I should just modify my script in single-product to manipulate localStorage and then trigger a cart refresh if I can.
-                                            ">
-                                            Add to Cart
-                                        </button>
-                                        <button class="sp-buy-now" onclick="
-                                                const qty2 = parseInt(document.querySelector('.qty-input').value) || 1;
-                                                const id2 = '<?php echo get_the_ID(); ?>';
-                                                let cart2 = JSON.parse(localStorage.getItem('tattvah_cart')) || [];
-                                                let existing2 = cart2.find(item => item.id === id2);
-                                                if(existing2) {
-                                                    existing2.quantity += qty2;
-                                                } else {
-                                                    cart2.push({id: id2, title: '<?php echo esc_attr(addslashes(get_the_title())); ?>', price: <?php echo $selling_price ? $selling_price : 0; ?>, image: '<?php echo esc_url($gallery_images[0] ?? ''); ?>', quantity: qty2});
-                                                }
-                                                localStorage.setItem('tattvah_cart', JSON.stringify(cart2));
-                                                window.location.href = '/checkout/';
-                                            ">
-                                            Buy Now
-                                        </button>
+                                <?php else: ?>
+                                    <div class="sp-actions">
+                                        <div class="sp-buttons" style="width:100%;">
+                                            <button type="button" class="sp-add-to-cart" disabled
+                                                style="opacity:0.55;cursor:not-allowed;border-color:#9ca3af;color:#6b7280;width:100%;">
+                                                Out of Stock
+                                            </button>
+                                        </div>
                                     </div>
-                                </div>
+                                <?php endif; ?>
 
                                 <?php if ($shipping_info): ?>
                                     <div class="sp-shipping-info">

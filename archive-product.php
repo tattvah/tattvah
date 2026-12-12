@@ -5,8 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <link rel="stylesheet" href='/wp-content/themes/tattvah/build/products/products.css?v=82932'>
-    <script type="module" defer src='/wp-content/themes/tattvah/build/products/products.bundle.js?v=82932'></script>
+    <link rel="stylesheet" href='/wp-content/themes/tattvah/build/products/products.css?v=82934'>
+    <script type="module" defer src='/wp-content/themes/tattvah/build/products/products.bundle.js?v=82934'></script>
 
     <?php
     $homeUrl = get_home_url();
@@ -109,14 +109,26 @@
                                         <span class="selling-price">Rs.
                                             <?php echo $selling_price ? number_format($selling_price) : '0'; ?></span>
                                     </div>
-                                    <button
-                                        class="add-to-cart-btn w-full py-3 mt-4 bg-transparent border-2 border-tattvah-maroon text-tattvah-maroon text-sm uppercase tracking-widest font-semibold hover:bg-tattvah-maroon hover:text-white transition-colors duration-300"
-                                        data-id="<?php echo get_the_ID(); ?>"
-                                        data-title="<?php echo esc_attr(get_the_title()); ?>"
-                                        data-price="<?php echo esc_attr($selling_price ? $selling_price : 0); ?>"
-                                        data-image="<?php echo esc_url($gallery_img_1 ? $gallery_img_1 : ''); ?>">
-                                        Quick Add
-                                    </button>
+                                    <?php
+                                    $prod_stock_qty = function_exists('tattvah_get_product_stock_qty') ? tattvah_get_product_stock_qty(get_the_ID()) : null;
+                                    $prod_in_stock = function_exists('tattvah_is_product_in_stock') ? tattvah_is_product_in_stock(get_the_ID()) : true;
+                                    ?>
+                                    <?php if ($prod_in_stock): ?>
+                                        <button
+                                            class="add-to-cart-btn w-full py-3 mt-4 bg-transparent border-2 border-tattvah-maroon text-tattvah-maroon text-sm uppercase tracking-widest font-semibold hover:bg-tattvah-maroon hover:text-white transition-colors duration-300"
+                                            data-id="<?php echo get_the_ID(); ?>"
+                                            data-title="<?php echo esc_attr(get_the_title()); ?>"
+                                            data-price="<?php echo esc_attr($selling_price ? $selling_price : 0); ?>"
+                                            data-image="<?php echo esc_url($gallery_img_1 ? $gallery_img_1 : ''); ?>"
+                                            <?php echo $prod_stock_qty !== null ? 'data-stock="' . esc_attr($prod_stock_qty) . '"' : ''; ?>>
+                                            Quick Add
+                                        </button>
+                                    <?php else: ?>
+                                        <button type="button" disabled
+                                            class="w-full py-3 mt-4 bg-gray-100 border-2 border-gray-300 text-gray-500 text-sm uppercase tracking-widest font-semibold cursor-not-allowed">
+                                            Out of Stock
+                                        </button>
+                                    <?php endif; ?>
                                 </div>
                             </div>
                         <?php endwhile;

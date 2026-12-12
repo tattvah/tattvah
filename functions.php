@@ -74,6 +74,7 @@ function allow_specific_rest_api_endpoints($endpoints)
             '/wp/v2/tattvah-show',
             '/yoast/v1',
             '/simple-history/v1',
+            '/tattvah/v1',
         ];
         // Loop through all registered endpoints
         foreach ($endpoints as $route => $handlers) {
@@ -97,6 +98,9 @@ add_filter('rest_endpoints', 'allow_specific_rest_api_endpoints');
 
 function add_cors_http_header()
 {
+    if (wp_doing_ajax()) {
+        return;
+    }
     header("Access-Control-Allow-Origin: *");
 }
 add_action('init', 'add_cors_http_header');
@@ -140,77 +144,14 @@ function track_post_views()
     }
 }
 // Hook into wp to ensure it runs on single post pages
-// Register Order CPT
-function tattvah_register_order_cpt()
-{
-    register_post_type('order', [
-        'labels' => [
-            'name' => 'Orders',
-            'singular_name' => 'Order'
-        ],
-        'public' => false,
-        'show_ui' => true,
-        'show_in_menu' => true,
-        'supports' => ['title', 'custom-fields'],
-        'menu_icon' => 'dashicons-cart'
-    ]);
-}
-add_action('init', 'tattvah_register_order_cpt');
+// Disable WordPress Admin Bar on frontend so wp_footer() never renders unstyled toolbar markup
+add_filter('show_admin_bar', '__return_false');
 
-// Handle Place Order AJAX
-add_action('wp_ajax_place_order', 'tattvah_handle_place_order');
-add_action('wp_ajax_nopriv_place_order', 'tattvah_handle_place_order');
-
-function tattvah_handle_place_order()
-{
-    $name = sanitize_text_field($_POST['billing_name']);
-    $email = sanitize_email($_POST['billing_email']);
-    $phone = sanitize_text_field($_POST['billing_phone']);
-    $address = sanitize_textarea_field($_POST['billing_address']);
-    $payment_method = sanitize_text_field($_POST['payment_method'] ?? 'upi');
-    $cart = isset($_POST['cart']) ? json_decode(stripslashes($_POST['cart']), true) : [];
-
-    if (empty($name) || empty($phone) || empty($cart)) {
-        wp_send_json_error(['message' => 'Invalid data. Please fill required fields.']);
-    }
-
-    $subtotal = 0;
-    $order_items = '';
-    foreach ($cart as $item) {
-        $subtotal += (floatval($item['price']) * intval($item['quantity']));
-        $order_items .= $item['title'] . ' (x' . $item['quantity'] . ') - Rs. ' . ($item['price'] * $item['quantity']) . "\n";
-    }
-    $shipping = ($subtotal > 0 && $subtotal < 700) ? 70 : 0;
-    $total = $subtotal + $shipping;
-
-    $post_id = wp_insert_post([
-        'post_title' => 'Order by ' . $name . ' (' . current_time('mysql') . ')',
-        'post_type' => 'order',
-        'post_status' => 'publish'
-    ]);
-
-    if ($post_id) {
-        update_post_meta($post_id, 'billing_name', $name);
-        update_post_meta($post_id, 'billing_email', $email);
-        update_post_meta($post_id, 'billing_phone', $phone);
-        update_post_meta($post_id, 'billing_address', $address);
-
-        $shipping_address = sanitize_textarea_field($_POST['shipping_address'] ?? '');
-        $order_notes = sanitize_textarea_field($_POST['order_notes'] ?? '');
-
-        if (!empty($shipping_address)) {
-            update_post_meta($post_id, 'shipping_address', $shipping_address);
-        }
-        if (!empty($order_notes)) {
-            update_post_meta($post_id, 'order_notes', $order_notes);
-        }
-
-        update_post_meta($post_id, 'payment_method', $payment_method);
-        update_post_meta($post_id, 'order_items', $order_items);
-        update_post_meta($post_id, 'order_total', $total);
-        wp_send_json_success(['message' => 'Order placed successfully!', 'order_id' => $post_id]);
-    } else {
-        wp_send_json_error(['message' => 'Failed to create order.']);
-    }
-}
+// Load Modular E-Commerce, Payment (Razorpay) & Logistics (Shiprocket) Subsystems
+require_once get_template_directory() . '/inc/product-inventory.php';
+require_once get_template_directory() . '/inc/order-cpt.php';
+require_once get_template_directory() . '/inc/order-fields.php';
+require_once get_template_directory() . '/inc/razorpay-integration.php';
+require_once get_template_directory() . '/inc/shiprocket-integration.php';
+require_once get_template_directory() . '/inc/checkout-handler.php';
 ?>
