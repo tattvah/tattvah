@@ -10,9 +10,9 @@
 		href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Mulish:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap"
 		rel="stylesheet">
 
-	<link rel="stylesheet" href="<?php echo get_theme_file_uri('/build/frontPage/frontPage.css'); ?>?v=82934">
+	<link rel="stylesheet" href="<?php echo get_theme_file_uri('/build/frontPage/frontPage.css'); ?>?v=82935">
 	<script type="module" defer
-		src="<?php echo get_theme_file_uri('/build/frontPage/frontPage.bundle.js'); ?>?v=82934"></script>
+		src="<?php echo get_theme_file_uri('/build/frontPage/frontPage.bundle.js'); ?>?v=82935"></script>
 
 	<?php
 	$homeUrl = get_home_url();
@@ -63,7 +63,7 @@
 									<div class="fp-hero__content">
 										<div class="fp-badge">
 											<span class="fp-badge__icon">✦</span>
-											100% Pure &amp; Charcoal-Free Botanicals
+											100% Pure CHARCOAL-FREE &amp; ORGANIC
 										</div>
 										<?php if ($slide['is_h1']): ?>
 											<h1 class="fp-hero__title">
@@ -77,11 +77,10 @@
 											</h2>
 										<?php endif; ?>
 										<p class="fp-hero__lead">
-											Handcrafted from sacred temple flowers, pure natural resins, and therapeutic
-											botanical oils.
-											Zero charcoal, zero toxic fumes — born to sanctify your living spaces with pure
-											devotion.
+											Crafted with carefully selected organic botanicals and natural resins. Made without
+											charcoal, celebrating the purity of nature and the essence of traditional rituals.
 										</p>
+										<p>Organic Ingredients. Charcoal-Free. Naturally Inspired.</p>
 
 										<div class="fp-hero__actions">
 											<a href="#bestsellers" class="fp-btn fp-btn--primary">
@@ -330,8 +329,7 @@
 										<button class="add-to-cart-btn" data-id="<?php echo $post->ID; ?>"
 											data-title="<?php echo esc_attr(get_the_title()); ?>"
 											data-price="<?php echo esc_attr($selling_price ? $selling_price : 0); ?>"
-											data-image="<?php echo esc_url($product_img ? $product_img : ''); ?>"
-											<?php echo $fp_stock_qty !== null ? 'data-stock="' . esc_attr($fp_stock_qty) . '"' : ''; ?>>
+											data-image="<?php echo esc_url($product_img ? $product_img : ''); ?>" <?php echo $fp_stock_qty !== null ? 'data-stock="' . esc_attr($fp_stock_qty) . '"' : ''; ?>>
 											<span class="btn-label">Add to Cart</span>
 											<span class="btn-prices">
 												<?php if ($mrp && $mrp > $selling_price): ?>
@@ -474,6 +472,42 @@
 				</div>
 			</div>
 		</section> -->
+
+		<!-- ==============================================================
+			 5B. BRAND STORY VIDEO SECTION
+			 ============================================================== -->
+		<section class="fp-video" data-aos="fade-up">
+			<div class="fp-video__container">
+				<div class="fp-section-header">
+					<div class="fp-badge">
+						<span class="fp-badge__icon">✦</span>
+						Crafted by Tradition
+					</div>
+					<h2 class="fp-section-title">Rooted in Nature. Made with Purpose. Inspired by Tradition.</h2>
+					<div class="fp-divider">
+						<span class="fp-divider__line"></span>
+						<span class="fp-divider__icon">✦</span>
+						<span class="fp-divider__line"></span>
+					</div>
+				</div>
+
+				<div class="fp-video__frame" id="fp-video-frame">
+					<video id="fp-story-video" class="fp-video__player" controls playsinline preload="metadata"
+						poster="https://tattvah.com/wp-content/uploads/2026/12/banner-1.jpeg">
+						<source src="https://videos.pexels.com/video-files/4153409/4153409-hd_1920_1080_25fps.mp4"
+							type="video/mp4">
+						Your browser does not support the video tag.
+					</video>
+					<button type="button" class="fp-video__play-btn" id="fp-video-play-btn"
+						aria-label="Play Tattvah Story Video">
+						<span class="fp-video__play-ring"></span>
+						<svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+							<polygon points="6 3 20 12 6 21 6 3"></polygon>
+						</svg>
+					</button>
+				</div>
+			</div>
+		</section>
 
 		<!-- ==============================================================
 			 6. THE ESSENCE OF TATTVAH (SACRED HERITAGE & PILLARS)

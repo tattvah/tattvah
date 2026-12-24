@@ -109,6 +109,39 @@ body {
     max-width: 280px;
 }
 
+.sl-footer-contact {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 320px;
+}
+
+.sl-footer-contact-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.85);
+
+    svg {
+        flex-shrink: 0;
+        margin-top: 3px;
+        color: var(--sl-gold-primary);
+    }
+
+    a {
+        color: rgba(255, 255, 255, 0.9);
+        text-decoration: none;
+        transition: color 0.2s ease;
+
+        &:hover {
+            color: var(--sl-gold-primary);
+        }
+    }
+}
+
 /* Links Columns */
 .sl-footer-links h4,
 .sl-footer-newsletter h4 {

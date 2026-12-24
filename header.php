@@ -480,10 +480,50 @@ elseif (is_page()) {
                                 'orderby'        => 'title',
                                 'order'          => 'ASC',
                             ]);
+
+                            $header_categories = [
+                                'Agarbatti'          => [],
+                                'Dhoop Cone/ Stick'  => [],
+                                'Sambrani Cup'       => [],
+                                'Cow Dung'           => [],
+                                'Bambooless Stick'   => [],
+                                'Compost/ Manure'    => [],
+                            ];
+
                             if (!empty($header_products)) {
                                 foreach ($header_products as $hprod) {
-                                    echo '<a href="' . esc_url(get_permalink($hprod->ID)) . '" class="sl-dropdown-link">' . esc_html(get_the_title($hprod->ID)) . '</a>';
+                                    $ptitle = get_the_title($hprod->ID);
+                                    if (stripos($ptitle, 'manure') !== false || stripos($ptitle, 'compost') !== false) {
+                                        $header_categories['Compost/ Manure'][] = $hprod;
+                                    } elseif (stripos($ptitle, 'bambooless') !== false) {
+                                        $header_categories['Bambooless Stick'][] = $hprod;
+                                    } elseif (stripos($ptitle, 'sambrani') !== false) {
+                                        $header_categories['Sambrani Cup'][] = $hprod;
+                                    } elseif (stripos($ptitle, 'agarbatti') !== false || stripos($ptitle, 'incense stick') !== false) {
+                                        $header_categories['Agarbatti'][] = $hprod;
+                                    } elseif (stripos($ptitle, 'dhoop') !== false) {
+                                        $header_categories['Dhoop Cone/ Stick'][] = $hprod;
+                                    } elseif (stripos($ptitle, 'cow dung') !== false) {
+                                        $header_categories['Cow Dung'][] = $hprod;
+                                    }
                                 }
+                            }
+
+                            foreach ($header_categories as $cat_name => $cat_products) {
+                                if (empty($cat_products)) {
+                                    continue;
+                                }
+                                echo '<div class="sl-dropdown-cat">';
+                                echo '<a href="/products/" class="sl-dropdown-link sl-dropdown-cat-link">'
+                                    . '<span>' . esc_html($cat_name) . '</span>'
+                                    . '<svg class="sl-sub-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>'
+                                    . '</a>';
+                                echo '<div class="sl-submenu">';
+                                foreach ($cat_products as $cprod) {
+                                    echo '<a href="' . esc_url(get_permalink($cprod->ID)) . '" class="sl-dropdown-link">' . esc_html(get_the_title($cprod->ID)) . '</a>';
+                                }
+                                echo '</div>';
+                                echo '</div>';
                             }
                             ?>
                         </div>
@@ -524,9 +564,15 @@ elseif (is_page()) {
                 <li><a href="/blogs/" class="sl-drawer-link">Blogs</a></li>
                 <li><a href="/products/" class="sl-drawer-link">Shop</a></li>
                 <?php
-                if (!empty($header_products)) {
-                    foreach ($header_products as $hprod) {
-                        echo '<li><a href="' . esc_url(get_permalink($hprod->ID)) . '" class="sl-drawer-sublink">- ' . esc_html(get_the_title($hprod->ID)) . '</a></li>';
+                if (!empty($header_categories)) {
+                    foreach ($header_categories as $cat_name => $cat_products) {
+                        if (empty($cat_products)) {
+                            continue;
+                        }
+                        echo '<li class="sl-drawer-cat-title">' . esc_html($cat_name) . '</li>';
+                        foreach ($cat_products as $cprod) {
+                            echo '<li><a href="' . esc_url(get_permalink($cprod->ID)) . '" class="sl-drawer-sublink">- ' . esc_html(get_the_title($cprod->ID)) . '</a></li>';
+                        }
                     }
                 }
                 ?>

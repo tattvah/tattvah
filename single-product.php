@@ -30,11 +30,6 @@
                 } elseif (!$is_in_stock && !$stock_status) {
                     $stock_status = 'Out of Stock';
                 }
-                $shipping_info = get_field('shipping_info');
-                if ($shipping_info) {
-                    $shipping_info = str_replace('â€¢', '•', $shipping_info);
-                    $shipping_info = str_ireplace(['Rs. 499', 'Rs.499', '499'], ['Rs. 699', 'Rs. 699', '699'], $shipping_info);
-                }
                 $product_sku = get_field('product_sku');
 
                 $gallery_images = [];
@@ -91,25 +86,25 @@
                                 <?php endif; ?>
 
                                 <!-- Reviews -->
-                                <?php if ($average_rating || $total_reviews): ?>
+                                <!-- <?php if ($average_rating || $total_reviews): ?>
                                     <div class="sp-reviews">
                                         <div class="stars">
                                             <?php
-                                            $rating = floatval($average_rating);
-                                            for ($i = 1; $i <= 5; $i++) {
-                                                if ($i <= $rating) {
-                                                    echo '★';
-                                                } else {
-                                                    echo '☆';
-                                                }
-                                            }
+                                            // $rating = floatval($average_rating);
+                                            // for ($i = 1; $i <= 5; $i++) {
+                                            //     if ($i <= $rating) {
+                                            //         echo '★';
+                                            //     } else {
+                                            //         echo '☆';
+                                            //     }
+                                            // }
                                             ?>
                                         </div>
                                         <?php if ($total_reviews): ?>
-                                            <span class="review-count">(<?php echo esc_html($total_reviews); ?> reviews)</span>
+                                            <span class="review-count">(<?php ?> reviews)</span>
                                         <?php endif; ?>
                                     </div>
-                                <?php endif; ?>
+                                <?php endif; ?> -->
 
                                 <!-- Price -->
                                 <div class="sp-price-box">
@@ -121,17 +116,12 @@
                                 </div>
                                 <div class="sp-tax-info">(INCL. OF ALL TAXES)</div>
 
-                                <?php if ($stock_status): ?>
-                                    <div class="sp-stock-status <?php echo $is_in_stock ? 'in-stock' : 'out-of-stock'; ?>">
-                                        <?php echo esc_html($stock_status); ?>
-                                    </div>
-                                <?php endif; ?>
 
                                 <?php if ($is_in_stock): ?>
                                     <div class="sp-actions">
                                         <div class="sp-qty-selector">
                                             <button type="button" class="qty-btn qty-minus">-</button>
-                                            <input type="number" class="qty-input" value="1" min="1"<?php echo $stock_qty !== null ? ' max="' . esc_attr($stock_qty) . '"' : ''; ?>>
+                                            <input type="number" class="qty-input" value="1" min="1" <?php echo $stock_qty !== null ? ' max="' . esc_attr($stock_qty) . '"' : ''; ?>>
                                             <button type="button" class="qty-btn qty-plus">+</button>
                                         </div>
                                         <div class="sp-buttons">
@@ -190,18 +180,16 @@
                                     </div>
                                 <?php endif; ?>
 
-                                <?php if ($shipping_info): ?>
-                                    <div class="sp-shipping-info">
-                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                            stroke-width="2">
-                                            <path d="M1 3h15v13H1z"></path>
-                                            <path d="M16 8h4l3 3v5h-7V8z"></path>
-                                            <circle cx="5.5" cy="18.5" r="2.5"></circle>
-                                            <circle cx="18.5" cy="18.5" r="2.5"></circle>
-                                        </svg>
-                                        <span><?php echo esc_html($shipping_info); ?></span>
-                                    </div>
-                                <?php endif; ?>
+                                <div class="sp-shipping-info">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2">
+                                        <path d="M1 3h15v13H1z"></path>
+                                        <path d="M16 8h4l3 3v5h-7V8z"></path>
+                                        <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                                        <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                                    </svg>
+                                    <span>Ships in 24-48 hrs &bull; Free shipping above Rs. 699</span>
+                                </div>
 
                                 <div class="sp-content-area">
                                     <?php if ($short_tagline): ?>

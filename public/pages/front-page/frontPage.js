@@ -26,6 +26,26 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
+    // Story Video Play Overlay
+    const storyVideo = document.getElementById('fp-story-video');
+    const storyPlayBtn = document.getElementById('fp-video-play-btn');
+    const storyFrame = document.getElementById('fp-video-frame');
+
+    if (storyVideo && storyPlayBtn && storyFrame) {
+        storyPlayBtn.addEventListener('click', () => {
+            storyVideo.play();
+        });
+        storyVideo.addEventListener('play', () => {
+            storyFrame.classList.add('is-playing');
+        });
+        storyVideo.addEventListener('pause', () => {
+            storyFrame.classList.remove('is-playing');
+        });
+        storyVideo.addEventListener('ended', () => {
+            storyFrame.classList.remove('is-playing');
+        });
+    }
+
     // Newsletter Form Submission Logic
     const newsletterForm = document.getElementById('tattvah-newsletter-form');
     const submitBtn = document.getElementById('tattvah-newsletter-submit');
