@@ -149,6 +149,7 @@ add_filter('show_admin_bar', '__return_false');
 
 // Load Modular E-Commerce, Payment (Razorpay) & Logistics (Shiprocket) Subsystems
 require_once get_template_directory() . '/inc/product-inventory.php';
+require_once get_template_directory() . '/inc/product-slug-sync.php';
 require_once get_template_directory() . '/inc/order-cpt.php';
 require_once get_template_directory() . '/inc/order-fields.php';
 require_once get_template_directory() . '/inc/razorpay-integration.php';

@@ -10,9 +10,9 @@
 		href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Mulish:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap"
 		rel="stylesheet">
 
-	<link rel="stylesheet" href="<?php echo get_theme_file_uri('/build/frontPage/frontPage.css'); ?>?v=82935">
+	<link rel="stylesheet" href="<?php echo get_theme_file_uri('/build/frontPage/frontPage.css'); ?>?v=82936">
 	<script type="module" defer
-		src="<?php echo get_theme_file_uri('/build/frontPage/frontPage.bundle.js'); ?>?v=82935"></script>
+		src="<?php echo get_theme_file_uri('/build/frontPage/frontPage.bundle.js'); ?>?v=82936"></script>
 
 	<?php
 	$homeUrl = get_home_url();
@@ -80,7 +80,7 @@
 											Crafted with carefully selected organic botanicals and natural resins. Made without
 											charcoal, celebrating the purity of nature and the essence of traditional rituals.
 										</p>
-										<p>Organic Ingredients. Charcoal-Free. Naturally Inspired.</p>
+										<p class="fp-hero__tagline">Organic Ingredients. Charcoal-Free. Naturally Inspired.</p>
 
 										<div class="fp-hero__actions">
 											<a href="#bestsellers" class="fp-btn fp-btn--primary">

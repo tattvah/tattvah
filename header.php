@@ -514,10 +514,10 @@ elseif (is_page()) {
                                     continue;
                                 }
                                 echo '<div class="sl-dropdown-cat">';
-                                echo '<a href="/products/" class="sl-dropdown-link sl-dropdown-cat-link">'
+                                echo '<span class="sl-dropdown-link sl-dropdown-cat-link">'
                                     . '<span>' . esc_html($cat_name) . '</span>'
                                     . '<svg class="sl-sub-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>'
-                                    . '</a>';
+                                    . '</span>';
                                 echo '<div class="sl-submenu">';
                                 foreach ($cat_products as $cprod) {
                                     echo '<a href="' . esc_url(get_permalink($cprod->ID)) . '" class="sl-dropdown-link">' . esc_html(get_the_title($cprod->ID)) . '</a>';

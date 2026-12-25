@@ -2252,6 +2252,7 @@ body {
   justify-content: space-between;
   gap: 14px;
   font-weight: 500;
+  cursor: default;
 }
 
 .sl-sub-chevron {
@@ -3169,14 +3170,28 @@ body.modal-active {
   font-size: 1.8rem;
   line-height: 1.7;
   color: rgba(255, 244, 223, 0.92);
-  margin-bottom: 3.6rem;
+  margin-bottom: 1.4rem;
   font-weight: 400;
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.35);
 }
 @media (max-width: 31.25em) {
   .fp-hero .fp-hero__lead {
     font-size: 1.5rem;
-    margin-bottom: 2.8rem;
+    margin-bottom: 1.2rem;
+  }
+}
+.fp-hero .fp-hero__tagline {
+  font-size: 1.6rem;
+  line-height: 1.6;
+  color: rgba(255, 244, 223, 0.92);
+  margin-bottom: 3.2rem;
+  font-weight: 400;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.35);
+}
+@media (max-width: 31.25em) {
+  .fp-hero .fp-hero__tagline {
+    font-size: 1.4rem;
+    margin-bottom: 2.4rem;
   }
 }
 .fp-hero .fp-hero__actions {
