@@ -8,8 +8,12 @@ import 'swiper/css/bundle';
 gsap.registerPlugin(ScrollTrigger);
 document.addEventListener('DOMContentLoaded', () => {
     // 1. Initialize Swiper for Thumbnails
-    if (document.querySelector('.sp-thumb-slider')) {
-        const thumbSlider = new Swiper('.sp-thumb-slider', {
+    const thumbSliderEl = document.querySelector('.sp-thumb-slider');
+    const mainImg = document.getElementById('mainProductImg');
+    let thumbSlider = null;
+
+    if (thumbSliderEl) {
+        thumbSlider = new Swiper('.sp-thumb-slider', {
             spaceBetween: 12,
             slidesPerView: 4,
             freeMode: true,
@@ -19,37 +23,33 @@ document.addEventListener('DOMContentLoaded', () => {
                 prevEl: '.swiper-button-prev',
             },
             breakpoints: {
-                // Mobile
                 320: { slidesPerView: 3, spaceBetween: 8 },
-                // Desktop
                 768: { slidesPerView: 4, spaceBetween: 12 }
             }
         });
 
-        // 2. Handle Thumbnail Click to change main image
-        const mainImg = document.getElementById('mainProductImg');
-        const thumbs = document.querySelectorAll('.sp-thumb-slider .swiper-slide img');
-        
-        thumbs.forEach(thumb => {
-            thumb.addEventListener('click', function() {
-                if (mainImg) {
-                    mainImg.src = this.src; // Swap main image
-                }
-                
-                // Active state styling
-                document.querySelectorAll('.sp-thumb-slider .swiper-slide').forEach(s => {
-                    s.style.opacity = '0.6';
-                    s.style.borderColor = 'transparent';
-                });
-                this.parentElement.style.opacity = '1';
-                this.parentElement.style.borderColor = '#111';
+        // 2. Handle Thumbnail Click (delegated so variant gallery swaps work seamlessly)
+        thumbSliderEl.addEventListener('click', (e) => {
+            const clickedImg = e.target.closest('.sp-thumb-item img');
+            if (!clickedImg) return;
+            if (mainImg) {
+                mainImg.src = clickedImg.src;
+            }
+            thumbSliderEl.querySelectorAll('.swiper-slide').forEach(s => {
+                s.style.opacity = '0.6';
+                s.style.borderColor = 'transparent';
             });
+            const slide = clickedImg.closest('.swiper-slide');
+            if (slide) {
+                slide.style.opacity = '1';
+                slide.style.borderColor = '#111';
+            }
         });
 
-        // Set initial active state for first thumbnail
-        if (thumbs.length > 0) {
-            thumbs[0].parentElement.style.opacity = '1';
-            thumbs[0].parentElement.style.borderColor = '#111';
+        const initialSlides = thumbSliderEl.querySelectorAll('.swiper-slide');
+        if (initialSlides.length > 0) {
+            initialSlides[0].style.opacity = '1';
+            initialSlides[0].style.borderColor = '#111';
         }
     }
 
@@ -138,19 +138,50 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                 }
 
-                // Update Main Image
+                // Update Main Image & Variant Gallery Thumbnails
+                let varImages = [];
+                try {
+                    const parsed = JSON.parse(card.dataset.varImages || '[]');
+                    if (Array.isArray(parsed)) varImages = parsed.filter(Boolean);
+                } catch (e) {}
+
+                let defaultImages = [];
+                if (thumbSliderEl) {
+                    try {
+                        const parsedDef = JSON.parse(thumbSliderEl.dataset.defaultImages || '[]');
+                        if (Array.isArray(parsedDef)) defaultImages = parsedDef.filter(Boolean);
+                    } catch (e) {}
+                }
+
+                const galleryToUse = varImages.length > 0 ? varImages : (defaultImages.length > 0 ? defaultImages : (varImage ? [varImage] : []));
                 const defaultImg = mainImgEl ? (mainImgEl.dataset.defaultSrc || '') : '';
-                const nextImg = varImage || defaultImg;
+                const nextImg = galleryToUse[0] || varImage || defaultImg;
+
                 if (mainImgEl && nextImg) {
                     mainImgEl.src = nextImg;
-                    document.querySelectorAll('.sp-thumb-item').forEach(thumb => {
-                        const tImg = thumb.querySelector('img');
-                        if (tImg && tImg.src === nextImg) {
-                            thumb.classList.add('active');
-                        } else {
-                            thumb.classList.remove('active');
-                        }
-                    });
+                }
+
+                if (thumbSliderEl) {
+                    const wrapper = thumbSliderEl.querySelector('.swiper-wrapper');
+                    if (wrapper) {
+                        wrapper.innerHTML = '';
+                        galleryToUse.forEach((url, idx) => {
+                            const slide = document.createElement('div');
+                            slide.className = 'swiper-slide sp-thumb-item';
+                            slide.style.opacity = idx === 0 ? '1' : '0.6';
+                            slide.style.borderColor = idx === 0 ? '#111' : 'transparent';
+                            const img = document.createElement('img');
+                            img.src = url;
+                            img.alt = 'Thumbnail';
+                            slide.appendChild(img);
+                            wrapper.appendChild(slide);
+                        });
+                    }
+                    thumbSliderEl.style.display = galleryToUse.length > 1 ? '' : 'none';
+                    if (thumbSlider) {
+                        thumbSlider.update();
+                        thumbSlider.slideTo(0, 0);
+                    }
                 }
 
                 [addToCartBtn, buyNowBtn].forEach(btn => {

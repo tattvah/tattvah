@@ -4,8 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href='/wp-content/themes/tattvah/build/product/product.css?v=82937'>
-    <script type="module" defer src='/wp-content/themes/tattvah/build/product/product.bundle.js?v=82937'></script>
+    <link rel="stylesheet" href='/wp-content/themes/tattvah/build/product/product.css?v=82938'>
+    <script type="module" defer src='/wp-content/themes/tattvah/build/product/product.bundle.js?v=82938'></script>
 
     <?php
     $homeUrl = get_home_url();
@@ -44,7 +44,8 @@
                     }
                 }
                 $base_image = $gallery_images[0] ?? '';
-                $initial_image = ($initial_var && !empty($initial_var['image'])) ? $initial_var['image'] : $base_image;
+                $initial_gallery = ($initial_var && !empty($initial_var['images'])) ? $initial_var['images'] : $gallery_images;
+                $initial_image = !empty($initial_gallery) ? $initial_gallery[0] : $base_image;
                 $base_sku = $product_sku ? (string) $product_sku : '';
                 $initial_sku = ($initial_var && !empty($initial_var['sku'])) ? $initial_var['sku'] : $base_sku;
                 ?>
@@ -70,19 +71,19 @@
                                         <?php endif; ?>
                                     </div>
 
-                                    <?php if (count($gallery_images) > 1): ?>
-                                        <div class="swiper sp-thumb-slider">
-                                            <div class="swiper-wrapper">
-                                                <?php foreach ($gallery_images as $img_url): ?>
-                                                    <div class="swiper-slide sp-thumb-item">
-                                                        <img src="<?php echo esc_url($img_url); ?>" alt="Thumbnail">
-                                                    </div>
-                                                <?php endforeach; ?>
-                                            </div>
-                                            <div class="swiper-button-next"></div>
-                                            <div class="swiper-button-prev"></div>
+                                    <div class="swiper sp-thumb-slider"
+                                        data-default-images="<?php echo esc_attr(wp_json_encode($gallery_images)); ?>"
+                                        <?php echo count($initial_gallery) > 1 ? '' : 'style="display:none;"'; ?>>
+                                        <div class="swiper-wrapper">
+                                            <?php foreach ($initial_gallery as $img_url): ?>
+                                                <div class="swiper-slide sp-thumb-item">
+                                                    <img src="<?php echo esc_url($img_url); ?>" alt="Thumbnail">
+                                                </div>
+                                            <?php endforeach; ?>
                                         </div>
-                                    <?php endif; ?>
+                                        <div class="swiper-button-next"></div>
+                                        <div class="swiper-button-prev"></div>
+                                    </div>
                                 <?php endif; ?>
                             </div>
 
@@ -137,7 +138,8 @@
                                                     data-var-price="<?php echo esc_attr($var['price']); ?>"
                                                     data-var-mrp="<?php echo esc_attr($var['mrp']); ?>"
                                                     data-var-sku="<?php echo esc_attr($var['sku']); ?>"
-                                                    data-var-image="<?php echo esc_url($var['image']); ?>">
+                                                    data-var-image="<?php echo esc_url($var['image']); ?>"
+                                                    data-var-images="<?php echo esc_attr(wp_json_encode($var['images'])); ?>">
                                                     <?php if (!empty($var['badge'])): ?>
                                                         <span class="sp-var-card__badge"><?php echo esc_html($var['badge']); ?></span>
                                                     <?php endif; ?>

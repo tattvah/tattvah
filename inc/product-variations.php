@@ -37,10 +37,25 @@ function tattvah_get_product_variations($product_id)
         $price  = isset($row['price']) ? floatval($row['price']) : 0.0;
         $mrp    = isset($row['mrp']) ? floatval($row['mrp']) : 0.0;
         $sku    = isset($row['sku']) ? sanitize_text_field((string) $row['sku']) : '';
-        $image  = isset($row['image']) ? esc_url_raw((string) $row['image']) : '';
         $weight = isset($row['weight']) ? floatval($row['weight']) : 0.0;
         $unit   = isset($row['unit']) ? sanitize_text_field((string) $row['unit']) : '';
         $badge  = isset($row['badge']) ? sanitize_text_field((string) $row['badge']) : '';
+
+        $images = array();
+        if (!empty($row['images']) && is_array($row['images'])) {
+            foreach ($row['images'] as $img_u) {
+                $clean_u = esc_url_raw(trim((string) $img_u));
+                if ($clean_u !== '') {
+                    $images[] = $clean_u;
+                }
+            }
+        } elseif (!empty($row['image'])) {
+            $clean_u = esc_url_raw(trim((string) $row['image']));
+            if ($clean_u !== '') {
+                $images[] = $clean_u;
+            }
+        }
+        $image = !empty($images) ? $images[0] : '';
 
         if ($label === '' || $price <= 0) {
             continue;
@@ -53,6 +68,7 @@ function tattvah_get_product_variations($product_id)
             'mrp'    => $mrp,
             'sku'    => $sku,
             'image'  => $image,
+            'images' => $images,
             'weight' => $weight,
             'unit'   => $unit,
             'badge'  => $badge,
@@ -167,7 +183,7 @@ function tattvah_render_variations_meta_box($post)
                     <th style="width:95px;">MRP (Rs.)</th>
                     <th style="width:125px;">Variant SKU</th>
                     <th style="width:85px;">Weight (kg)</th>
-                    <th style="min-width:210px;">Variant Image URL</th>
+                    <th style="min-width:240px;">Variant Gallery Images (up to 5 URLs)</th>
                     <th style="width:105px;">Unit Rate</th>
                     <th style="width:105px;">Badge</th>
                     <th style="width:70px;">Action</th>
@@ -183,10 +199,17 @@ function tattvah_render_variations_meta_box($post)
                             <td><input type="text" name="tattvah_var_sku[]" value="<?php echo esc_attr($var['sku']); ?>" placeholder="TAT-VC-1KG" style="width:100%;"></td>
                             <td><input type="number" step="0.01" min="0" name="tattvah_var_weight[]" value="<?php echo esc_attr($var['weight'] > 0 ? $var['weight'] : ''); ?>" placeholder="Auto" style="width:100%;"></td>
                             <td>
-                                <div style="display:flex;gap:4px;align-items:center;">
-                                    <input type="url" name="tattvah_var_image[]" value="<?php echo esc_attr($var['image']); ?>" placeholder="https://..." style="width:100%;">
+                                <div style="display:flex;gap:4px;align-items:flex-start;">
+                                    <textarea name="tattvah_var_image[]" rows="2" placeholder="Paste image URLs (one per line or comma-separated) or click Select" style="width:100%;font-size:12px;"><?php echo esc_textarea(implode("\n", $var['images'])); ?></textarea>
                                     <button type="button" class="button tattvah-pick-var-image">Select</button>
                                 </div>
+                                <?php if (!empty($var['images'])): ?>
+                                    <div style="display:flex;gap:4px;margin-top:4px;flex-wrap:wrap;">
+                                        <?php foreach ($var['images'] as $thumb_u): ?>
+                                            <img src="<?php echo esc_url($thumb_u); ?>" style="width:28px;height:28px;object-fit:cover;border-radius:3px;border:1px solid #ddd;">
+                                        <?php endforeach; ?>
+                                    </div>
+                                <?php endif; ?>
                             </td>
                             <td><input type="text" name="tattvah_var_unit[]" value="<?php echo esc_attr($var['unit']); ?>" placeholder="Rs. 199/kg" style="width:100%;"></td>
                             <td><input type="text" name="tattvah_var_badge[]" value="<?php echo esc_attr($var['badge']); ?>" placeholder="BEST VALUE" style="width:100%;"></td>
@@ -212,7 +235,7 @@ function tattvah_render_variations_meta_box($post)
                     '<td><input type="number" step="0.01" min="0" name="tattvah_var_mrp[]" placeholder="499" style="width:100%;"></td>' +
                     '<td><input type="text" name="tattvah_var_sku[]" placeholder="TAT-VC-2KG" style="width:100%;"></td>' +
                     '<td><input type="number" step="0.01" min="0" name="tattvah_var_weight[]" placeholder="Auto" style="width:100%;"></td>' +
-                    '<td><div style="display:flex;gap:4px;align-items:center;"><input type="url" name="tattvah_var_image[]" placeholder="https://..." style="width:100%;"><button type="button" class="button tattvah-pick-var-image">Select</button></div></td>' +
+                    '<td><div style="display:flex;gap:4px;align-items:flex-start;"><textarea name="tattvah_var_image[]" rows="2" placeholder="Paste image URLs (one per line) or click Select" style="width:100%;font-size:12px;"></textarea><button type="button" class="button tattvah-pick-var-image">Select</button></div></td>' +
                     '<td><input type="text" name="tattvah_var_unit[]" placeholder="Rs. 175/kg" style="width:100%;"></td>' +
                     '<td><input type="text" name="tattvah_var_badge[]" placeholder="BEST VALUE" style="width:100%;"></td>' +
                     '<td><button type="button" class="button tattvah-remove-var-row">Remove</button></td>';
@@ -227,17 +250,21 @@ function tattvah_render_variations_meta_box($post)
                 }
                 if (e.target && e.target.classList.contains('tattvah-pick-var-image')) {
                     const row = e.target.closest('tr');
-                    const input = row ? row.querySelector('input[name="tattvah_var_image[]"]') : null;
+                    const input = row ? row.querySelector('[name="tattvah_var_image[]"]') : null;
                     if (!input || typeof wp === 'undefined' || !wp.media) return;
                     const frame = wp.media({
-                        title: 'Select Variant Image',
-                        button: { text: 'Use this image' },
-                        multiple: false
+                        title: 'Select Variant Gallery Images (hold Cmd/Ctrl for multiple)',
+                        button: { text: 'Use selected images' },
+                        multiple: true
                     });
                     frame.on('select', function () {
-                        const attachment = frame.state().get('selection').first().toJSON();
-                        if (attachment && attachment.url) {
-                            input.value = attachment.url;
+                        const selection = frame.state().get('selection').toJSON();
+                        const urls = selection
+                            .map(att => att && att.url ? att.url : '')
+                            .filter(Boolean)
+                            .slice(0, 5);
+                        if (urls.length > 0) {
+                            input.value = urls.join('\n');
                         }
                     });
                     frame.open();
@@ -282,9 +309,21 @@ function tattvah_save_variations_meta_box($post_id)
         $mrp    = floatval($mrps[$i] ?? 0);
         $sku    = sanitize_text_field(wp_unslash((string) ($skus[$i] ?? '')));
         $weight = floatval($weights[$i] ?? 0);
-        $image  = esc_url_raw(wp_unslash((string) ($images[$i] ?? '')));
-        $unit   = sanitize_text_field(wp_unslash((string) ($units[$i] ?? '')));
-        $badge  = sanitize_text_field(wp_unslash((string) ($badges[$i] ?? '')));
+        $raw_images_str = (string) ($images[$i] ?? '');
+        $raw_parts      = preg_split('/[\r\n,]+/', wp_unslash($raw_images_str));
+        $var_images     = array();
+        if (is_array($raw_parts)) {
+            foreach ($raw_parts as $part) {
+                $clean_u = esc_url_raw(trim($part));
+                if ($clean_u !== '') {
+                    $var_images[] = $clean_u;
+                }
+            }
+        }
+        $var_images = array_slice(array_values(array_unique($var_images)), 0, 5);
+        $image      = !empty($var_images) ? $var_images[0] : '';
+        $unit       = sanitize_text_field(wp_unslash((string) ($units[$i] ?? '')));
+        $badge      = sanitize_text_field(wp_unslash((string) ($badges[$i] ?? '')));
 
         if ($label === '' || $price <= 0) {
             continue;
@@ -297,6 +336,7 @@ function tattvah_save_variations_meta_box($post_id)
             'sku'    => $sku,
             'weight' => $weight,
             'image'  => $image,
+            'images' => $var_images,
             'unit'   => $unit,
             'badge'  => $badge,
         );
