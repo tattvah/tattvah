@@ -305,27 +305,43 @@ function tattvah_calculate_server_cart($raw_cart)
         return new WP_Error('empty_cart', 'Your cart is empty.');
     }
 
-    $merged_quantities = array();
+    $merged_entries = array();
+    $total_qty_by_product = array();
     $client_titles = array();
     foreach ($raw_cart as $entry) {
         if (!is_array($entry)) {
             continue;
         }
-        $pid = isset($entry['id']) ? intval($entry['id']) : 0;
+        $raw_id = isset($entry['id']) ? (string) $entry['id'] : '';
+        $pid = intval($raw_id);
         $qty = isset($entry['quantity']) ? intval($entry['quantity']) : 0;
         if ($pid <= 0 || $qty <= 0) {
             continue;
         }
+
+        $variation = isset($entry['variation']) ? sanitize_text_field((string) $entry['variation']) : '';
+        if ($variation === '' && strpos($raw_id, '__') !== false) {
+            $parts = explode('__', $raw_id, 2);
+            $variation = sanitize_text_field(str_replace('-', ' ', $parts[1]));
+        }
+        $var_slug = $variation !== '' ? sanitize_title($variation) : '';
+        $cart_key = $pid . '|' . $var_slug;
+
         if (!empty($entry['title']) && !isset($client_titles[$pid])) {
             $client_titles[$pid] = sanitize_text_field((string) $entry['title']);
         }
-        if (!isset($merged_quantities[$pid])) {
-            $merged_quantities[$pid] = 0;
+        if (!isset($merged_entries[$cart_key])) {
+            $merged_entries[$cart_key] = array(
+                'product_id' => $pid,
+                'variation'  => $variation,
+                'quantity'   => 0,
+            );
         }
-        $merged_quantities[$pid] = min(99, $merged_quantities[$pid] + $qty);
+        $merged_entries[$cart_key]['quantity'] = min(99, $merged_entries[$cart_key]['quantity'] + $qty);
+        $total_qty_by_product[$pid] = ($total_qty_by_product[$pid] ?? 0) + $qty;
     }
 
-    if (empty($merged_quantities)) {
+    if (empty($merged_entries)) {
         return new WP_Error('invalid_cart', 'No valid products found in your cart.');
     }
 
@@ -334,7 +350,11 @@ function tattvah_calculate_server_cart($raw_cart)
     $summary_lines = array();
     $unavailable = array();
 
-    foreach ($merged_quantities as $product_id => $qty) {
+    foreach ($merged_entries as $cart_entry) {
+        $product_id = $cart_entry['product_id'];
+        $qty = $cart_entry['quantity'];
+        $variation_input = $cart_entry['variation'];
+
         $post = get_post($product_id);
         if (!$post || $post->post_type !== 'product' || $post->post_status !== 'publish' || !tattvah_is_product_in_stock($product_id)) {
             $label = ($post && $post->post_title) ? $post->post_title : ($client_titles[$product_id] ?? ('Product #' . $product_id));
@@ -342,13 +362,18 @@ function tattvah_calculate_server_cart($raw_cart)
             continue;
         }
 
-        $unit_price = tattvah_get_product_unit_price($product_id);
+        $matched_var = ($variation_input !== '' && function_exists('tattvah_find_product_variation'))
+            ? tattvah_find_product_variation($product_id, $variation_input)
+            : null;
+
+        $unit_price = $matched_var ? floatval($matched_var['price']) : tattvah_get_product_unit_price($product_id);
         if ($unit_price <= 0) {
             return new WP_Error('invalid_price', 'Unable to verify price for "' . get_the_title($product_id) . '". Please contact support.');
         }
 
         $stock_qty = function_exists('tattvah_get_product_stock_qty') ? tattvah_get_product_stock_qty($product_id) : null;
-        if ($stock_qty !== null && $qty > $stock_qty) {
+        $requested_total_qty = $total_qty_by_product[$product_id] ?? $qty;
+        if ($stock_qty !== null && $requested_total_qty > $stock_qty) {
             $clean_title = html_entity_decode(get_the_title($product_id), ENT_QUOTES, 'UTF-8');
             return new WP_Error(
                 'insufficient_stock',
@@ -361,22 +386,33 @@ function tattvah_calculate_server_cart($raw_cart)
             $sku = get_post_meta($product_id, 'product_sku', true);
         }
         $sku = $sku ? sanitize_text_field((string) $sku) : ('TAT-' . $product_id);
-
-        $image = function_exists('get_field') ? get_field('gallery_image_1', $product_id) : '';
-        if (!$image) {
-            $image = get_post_meta($product_id, 'gallery_image_1', true);
+        if ($matched_var) {
+            $sku = !empty($matched_var['sku']) ? $matched_var['sku'] : ($sku . '-' . strtoupper($matched_var['slug']));
         }
-        if (is_array($image) && isset($image['url'])) {
-            $image = $image['url'];
+
+        $image = ($matched_var && !empty($matched_var['image'])) ? $matched_var['image'] : '';
+        if (!$image) {
+            $image = function_exists('get_field') ? get_field('gallery_image_1', $product_id) : '';
+            if (!$image) {
+                $image = get_post_meta($product_id, 'gallery_image_1', true);
+            }
+            if (is_array($image) && isset($image['url'])) {
+                $image = $image['url'];
+            }
         }
 
         $line_total = round($unit_price * $qty, 2);
         $subtotal += $line_total;
         $title = html_entity_decode(get_the_title($product_id), ENT_QUOTES, 'UTF-8');
+        if ($matched_var) {
+            $title .= ' (' . $matched_var['label'] . ')';
+        }
 
         $items[] = array(
             'product_id' => $product_id,
             'title'      => $title,
+            'variation'  => $matched_var ? $matched_var['label'] : '',
+            'weight'     => $matched_var ? floatval($matched_var['weight']) : 0.0,
             'sku'        => $sku,
             'price'      => $unit_price,
             'quantity'   => $qty,

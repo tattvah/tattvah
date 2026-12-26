@@ -4,8 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href='/wp-content/themes/tattvah/build/product/product.css?v=82934'>
-    <script type="module" defer src='/wp-content/themes/tattvah/build/product/product.bundle.js?v=82934'></script>
+    <link rel="stylesheet" href='/wp-content/themes/tattvah/build/product/product.css?v=82937'>
+    <script type="module" defer src='/wp-content/themes/tattvah/build/product/product.bundle.js?v=82937'></script>
 
     <?php
     $homeUrl = get_home_url();
@@ -19,6 +19,10 @@
                 $alt_text = get_field('global_alt_text') ?: get_the_title();
                 $regular_price = get_field('regular_price');
                 $selling_price = get_field('selling_price');
+                $variations = function_exists('tattvah_get_product_variations') ? tattvah_get_product_variations(get_the_ID()) : [];
+                $initial_var = !empty($variations) ? $variations[0] : null;
+                $display_price = $initial_var ? $initial_var['price'] : ($selling_price ? floatval($selling_price) : 0);
+                $display_mrp = $initial_var ? $initial_var['mrp'] : ($regular_price ? floatval($regular_price) : 0);
                 $discount_badge = get_field('discount_badge');
                 $short_tagline = get_field('short_tagline');
                 $average_rating = get_field('average_rating');
@@ -39,6 +43,10 @@
                         $gallery_images[] = $img;
                     }
                 }
+                $base_image = $gallery_images[0] ?? '';
+                $initial_image = ($initial_var && !empty($initial_var['image'])) ? $initial_var['image'] : $base_image;
+                $base_sku = $product_sku ? (string) $product_sku : '';
+                $initial_sku = ($initial_var && !empty($initial_var['sku'])) ? $initial_var['sku'] : $base_sku;
                 ?>
                 <section class="sp-section" data-aos="fade-up">
                     <div class="sp-container">
@@ -52,9 +60,10 @@
                         <div class="sp-layout">
                             <!-- LEFT COLUMN: MEDIA -->
                             <div class="sp-media">
-                                <?php if (!empty($gallery_images)): ?>
+                                <?php if (!empty($gallery_images) || $initial_image): ?>
                                     <div class="sp-main-image-wrapper">
-                                        <img src="<?php echo esc_url($gallery_images[0]); ?>" id="mainProductImg"
+                                        <img src="<?php echo esc_url($initial_image); ?>" id="mainProductImg"
+                                            data-default-src="<?php echo esc_url($base_image); ?>"
                                             alt="<?php echo esc_attr($alt_text); ?>">
                                         <?php if ($discount_badge): ?>
                                             <span class="sp-badge"><?php echo esc_html($discount_badge); ?></span>
@@ -81,9 +90,9 @@
                             <div class="sp-details">
                                 <h1 class="sp-title"><?php the_title(); ?></h1>
 
-                                <?php if ($product_sku): ?>
-                                    <p class="sp-sku">SKU: <?php echo esc_html($product_sku); ?></p>
-                                <?php endif; ?>
+                                <p class="sp-sku" id="sp-sku" data-default-sku="<?php echo esc_attr($base_sku); ?>"<?php echo $initial_sku ? '' : ' style="display:none;"'; ?>>
+                                    SKU: <span id="sp-sku-value"><?php echo esc_html($initial_sku); ?></span>
+                                </p>
 
                                 <!-- Reviews -->
                                 <!-- <?php if ($average_rating || $total_reviews): ?>
@@ -108,13 +117,47 @@
 
                                 <!-- Price -->
                                 <div class="sp-price-box">
-                                    <?php if ($regular_price && $regular_price > $selling_price): ?>
-                                        <span class="sp-mrp">Rs. <?php echo number_format($regular_price); ?></span>
-                                    <?php endif; ?>
+                                    <span class="sp-mrp" <?php echo ($display_mrp && $display_mrp > $display_price) ? '' : 'style="display:none;"'; ?>>
+                                        Rs. <?php echo $display_mrp ? number_format($display_mrp) : ''; ?>
+                                    </span>
                                     <span class="sp-selling-price">Rs.
-                                        <?php echo $selling_price ? number_format($selling_price) : '0'; ?></span>
+                                        <?php echo $display_price ? number_format($display_price) : '0'; ?></span>
                                 </div>
                                 <div class="sp-tax-info">(INCL. OF ALL TAXES)</div>
+
+                                <?php if (!empty($variations)): ?>
+                                    <div class="sp-variations" id="sp-variations">
+                                        <div class="sp-variations__label">Size</div>
+                                        <div class="sp-variations__grid">
+                                            <?php foreach ($variations as $v_idx => $var): ?>
+                                                <button type="button"
+                                                    class="sp-var-card<?php echo $v_idx === 0 ? ' is-active' : ''; ?>"
+                                                    data-var-label="<?php echo esc_attr($var['label']); ?>"
+                                                    data-var-slug="<?php echo esc_attr($var['slug']); ?>"
+                                                    data-var-price="<?php echo esc_attr($var['price']); ?>"
+                                                    data-var-mrp="<?php echo esc_attr($var['mrp']); ?>"
+                                                    data-var-sku="<?php echo esc_attr($var['sku']); ?>"
+                                                    data-var-image="<?php echo esc_url($var['image']); ?>">
+                                                    <?php if (!empty($var['badge'])): ?>
+                                                        <span class="sp-var-card__badge"><?php echo esc_html($var['badge']); ?></span>
+                                                    <?php endif; ?>
+                                                    <div class="sp-var-card__head"><?php echo esc_html($var['label']); ?></div>
+                                                    <div class="sp-var-card__body">
+                                                        <div class="sp-var-card__price-row">
+                                                            <span class="sp-var-card__price">Rs. <?php echo number_format($var['price']); ?></span>
+                                                            <?php if (!empty($var['unit'])): ?>
+                                                                <span class="sp-var-card__unit"><?php echo esc_html($var['unit']); ?></span>
+                                                            <?php endif; ?>
+                                                        </div>
+                                                        <?php if ($var['mrp'] > $var['price']): ?>
+                                                            <div class="sp-var-card__mrp">MRP Rs. <?php echo number_format($var['mrp']); ?></div>
+                                                        <?php endif; ?>
+                                                    </div>
+                                                </button>
+                                            <?php endforeach; ?>
+                                        </div>
+                                    </div>
+                                <?php endif; ?>
 
 
                                 <?php if ($is_in_stock): ?>
@@ -125,46 +168,26 @@
                                             <button type="button" class="qty-btn qty-plus">+</button>
                                         </div>
                                         <div class="sp-buttons">
-                                            <button type="button" class="sp-add-to-cart" onclick="
-                                                    const qtyInputEl = document.querySelector('.qty-input');
-                                                    const maxStock = qtyInputEl && qtyInputEl.getAttribute('max') ? parseInt(qtyInputEl.getAttribute('max'), 10) : null;
-                                                    let qty = Math.max(1, parseInt(qtyInputEl ? qtyInputEl.value : '1', 10) || 1);
-                                                    if (maxStock !== null && qty > maxStock) qty = maxStock;
-                                                    const id = '<?php echo get_the_ID(); ?>';
-                                                    const title = '<?php echo esc_attr(addslashes(get_the_title())); ?>';
-                                                    const price = <?php echo $selling_price ? $selling_price : 0; ?>;
-                                                    const image = '<?php echo esc_url($gallery_images[0] ?? ''); ?>';
-                                                    if (typeof window.addToCart === 'function') {
-                                                        window.addToCart(id, title, price, image, qty, maxStock);
-                                                    } else {
-                                                        let cart = JSON.parse(localStorage.getItem('tattvah_cart')) || [];
-                                                        let existing = cart.find(item => item.id === id);
-                                                        if (existing) {
-                                                            existing.quantity = maxStock !== null ? Math.min(maxStock, existing.quantity + qty) : (existing.quantity + qty);
-                                                        } else {
-                                                            cart.push({id, title, price: parseFloat(price), image, quantity: qty});
-                                                        }
-                                                        localStorage.setItem('tattvah_cart', JSON.stringify(cart));
-                                                    }
-                                                ">
+                                            <button type="button" class="sp-add-to-cart" id="sp-add-to-cart-btn"
+                                                data-base-id="<?php echo get_the_ID(); ?>"
+                                                data-base-title="<?php echo esc_attr(get_the_title()); ?>"
+                                                data-base-image="<?php echo esc_url($base_image); ?>"
+                                                data-price="<?php echo esc_attr($display_price); ?>"
+                                                data-image="<?php echo esc_url($initial_image); ?>"
+                                                data-sku="<?php echo esc_attr($initial_sku); ?>"
+                                                data-var-label="<?php echo esc_attr($initial_var ? $initial_var['label'] : ''); ?>"
+                                                data-var-slug="<?php echo esc_attr($initial_var ? $initial_var['slug'] : ''); ?>">
                                                 Add to Cart
                                             </button>
-                                            <button type="button" class="sp-buy-now" onclick="
-                                                    const qtyInputEl2 = document.querySelector('.qty-input');
-                                                    const maxStock2 = qtyInputEl2 && qtyInputEl2.getAttribute('max') ? parseInt(qtyInputEl2.getAttribute('max'), 10) : null;
-                                                    let qty2 = Math.max(1, parseInt(qtyInputEl2 ? qtyInputEl2.value : '1', 10) || 1);
-                                                    if (maxStock2 !== null && qty2 > maxStock2) qty2 = maxStock2;
-                                                    const id2 = '<?php echo get_the_ID(); ?>';
-                                                    let cart2 = JSON.parse(localStorage.getItem('tattvah_cart')) || [];
-                                                    let existing2 = cart2.find(item => item.id === id2);
-                                                    if (existing2) {
-                                                        existing2.quantity = maxStock2 !== null ? Math.min(maxStock2, existing2.quantity + qty2) : (existing2.quantity + qty2);
-                                                    } else {
-                                                        cart2.push({id: id2, title: '<?php echo esc_attr(addslashes(get_the_title())); ?>', price: <?php echo $selling_price ? $selling_price : 0; ?>, image: '<?php echo esc_url($gallery_images[0] ?? ''); ?>', quantity: qty2});
-                                                    }
-                                                    localStorage.setItem('tattvah_cart', JSON.stringify(cart2));
-                                                    window.location.href = '/checkout/';
-                                                ">
+                                            <button type="button" class="sp-buy-now" id="sp-buy-now-btn"
+                                                data-base-id="<?php echo get_the_ID(); ?>"
+                                                data-base-title="<?php echo esc_attr(get_the_title()); ?>"
+                                                data-base-image="<?php echo esc_url($base_image); ?>"
+                                                data-price="<?php echo esc_attr($display_price); ?>"
+                                                data-image="<?php echo esc_url($initial_image); ?>"
+                                                data-sku="<?php echo esc_attr($initial_sku); ?>"
+                                                data-var-label="<?php echo esc_attr($initial_var ? $initial_var['label'] : ''); ?>"
+                                                data-var-slug="<?php echo esc_attr($initial_var ? $initial_var['slug'] : ''); ?>">
                                                 Buy Now
                                             </button>
                                         </div>

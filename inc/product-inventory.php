@@ -325,14 +325,26 @@ function tattvah_calculate_order_package_dimensions($defaults, $order_id, $items
         }
 
         $spec = tattvah_get_product_package_specs($pid);
-        if ($spec['has_custom_weight']) {
+        $explicit_var_weight = isset($item['weight']) && floatval($item['weight']) > 0 ? floatval($item['weight']) : null;
+        $parsed_var_weight = (!empty($item['variation']) && function_exists('tattvah_parse_weight_kg_from_label'))
+            ? tattvah_parse_weight_kg_from_label($item['variation'])
+            : null;
+        $var_weight_kg = $explicit_var_weight !== null ? $explicit_var_weight : $parsed_var_weight;
+
+        if ($var_weight_kg !== null) {
+            $unit_weight = $var_weight_kg;
             $any_custom_weight = true;
+        } else {
+            $unit_weight = $spec['weight'];
+            if ($spec['has_custom_weight']) {
+                $any_custom_weight = true;
+            }
         }
         if ($spec['has_custom_dims']) {
             $any_custom_dims = true;
         }
 
-        $total_weight += ($spec['weight'] * $qty);
+        $total_weight += ($unit_weight * $qty);
         $max_l = max($max_l, $spec['length']);
         $max_b = max($max_b, $spec['breadth']);
         $total_h += ($spec['height'] * $qty);

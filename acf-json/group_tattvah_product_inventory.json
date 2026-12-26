@@ -137,7 +137,8 @@
     "description": "Numeric inventory count & single-unit packed dimensions\/weight for Shiprocket shipping calculation (defaults to 0.5 kg, 10x10x10 cm if left blank).",
     "show_in_rest": false,
     "display_title": "",
-    "allow_ai_access": false,
+    "enable_acf_abilities": true,
     "ai_description": "",
-    "modified": 1797075364
+    "allow_ai_access": false,
+    "modified": 1798256487
 }

@@ -91,6 +91,138 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // 3B. Weight / Packaging Variations Selector (Image, Price, MRP, SKU & Cart)
+    const varCards = document.querySelectorAll('.sp-var-card');
+    const addToCartBtn = document.getElementById('sp-add-to-cart-btn');
+    const buyNowBtn = document.getElementById('sp-buy-now-btn');
+    const spSellingPriceEl = document.querySelector('.sp-selling-price');
+    const spMrpEl = document.querySelector('.sp-mrp');
+    const spSkuWrapEl = document.getElementById('sp-sku');
+    const spSkuValEl = document.getElementById('sp-sku-value');
+    const mainImgEl = document.getElementById('mainProductImg');
+
+    if (varCards.length > 0) {
+        varCards.forEach(card => {
+            card.addEventListener('click', () => {
+                varCards.forEach(c => c.classList.remove('is-active'));
+                card.classList.add('is-active');
+
+                const varPrice = parseFloat(card.dataset.varPrice) || 0;
+                const varMrp = parseFloat(card.dataset.varMrp) || 0;
+                const varLabel = card.dataset.varLabel || '';
+                const varSlug = card.dataset.varSlug || '';
+                const varSku = card.dataset.varSku || '';
+                const varImage = card.dataset.varImage || '';
+
+                if (spSellingPriceEl) {
+                    spSellingPriceEl.textContent = 'Rs. ' + varPrice.toLocaleString();
+                }
+                if (spMrpEl) {
+                    if (varMrp > varPrice) {
+                        spMrpEl.textContent = 'Rs. ' + varMrp.toLocaleString();
+                        spMrpEl.style.display = '';
+                    } else {
+                        spMrpEl.style.display = 'none';
+                    }
+                }
+
+                // Update SKU
+                const defaultSku = spSkuWrapEl ? (spSkuWrapEl.dataset.defaultSku || '') : '';
+                const nextSku = varSku || defaultSku;
+                if (spSkuWrapEl && spSkuValEl) {
+                    if (nextSku) {
+                        spSkuValEl.textContent = nextSku;
+                        spSkuWrapEl.style.display = '';
+                    } else {
+                        spSkuWrapEl.style.display = 'none';
+                    }
+                }
+
+                // Update Main Image
+                const defaultImg = mainImgEl ? (mainImgEl.dataset.defaultSrc || '') : '';
+                const nextImg = varImage || defaultImg;
+                if (mainImgEl && nextImg) {
+                    mainImgEl.src = nextImg;
+                    document.querySelectorAll('.sp-thumb-item').forEach(thumb => {
+                        const tImg = thumb.querySelector('img');
+                        if (tImg && tImg.src === nextImg) {
+                            thumb.classList.add('active');
+                        } else {
+                            thumb.classList.remove('active');
+                        }
+                    });
+                }
+
+                [addToCartBtn, buyNowBtn].forEach(btn => {
+                    if (!btn) return;
+                    const fallbackImg = btn.dataset.baseImage || '';
+                    btn.dataset.price = String(varPrice);
+                    btn.dataset.image = varImage || fallbackImg;
+                    btn.dataset.sku = nextSku;
+                    btn.dataset.varLabel = varLabel;
+                    btn.dataset.varSlug = varSlug;
+                });
+            });
+        });
+    }
+
+    function addProductFromButton(btn, openCheckout) {
+        if (!btn) return;
+        const maxStock = qtyInput && qtyInput.getAttribute('max') ? parseInt(qtyInput.getAttribute('max'), 10) : null;
+        let qty = Math.max(1, parseInt(qtyInput ? qtyInput.value : '1', 10) || 1);
+        if (maxStock !== null && qty > maxStock) qty = maxStock;
+
+        const baseId = btn.dataset.baseId || '';
+        const baseTitle = btn.dataset.baseTitle || '';
+        const price = parseFloat(btn.dataset.price) || 0;
+        const image = btn.dataset.image || btn.dataset.baseImage || '';
+        const sku = btn.dataset.sku || '';
+        const varLabel = btn.dataset.varLabel || '';
+        const varSlug = btn.dataset.varSlug || '';
+
+        const cartId = varSlug ? `${baseId}__${varSlug}` : baseId;
+        const cartTitle = varLabel ? `${baseTitle} (${varLabel})` : baseTitle;
+
+        if (!openCheckout && typeof window.addToCart === 'function') {
+            window.addToCart(cartId, cartTitle, price, image, qty, maxStock);
+            const updatedCart = JSON.parse(localStorage.getItem('tattvah_cart')) || [];
+            const item = updatedCart.find(i => String(i.id) === String(cartId));
+            if (item) {
+                if (varLabel) item.variation = varLabel;
+                if (sku) item.sku = sku;
+                item.image = image;
+                localStorage.setItem('tattvah_cart', JSON.stringify(updatedCart));
+            }
+            return;
+        }
+
+        const cart = JSON.parse(localStorage.getItem('tattvah_cart')) || [];
+        const existing = cart.find(item => String(item.id) === String(cartId));
+        if (existing) {
+            existing.quantity = maxStock !== null ? Math.min(maxStock, existing.quantity + qty) : (existing.quantity + qty);
+            existing.price = price;
+            existing.image = image;
+            if (varLabel) existing.variation = varLabel;
+            if (sku) existing.sku = sku;
+        } else {
+            const entry = { id: cartId, title: cartTitle, price, image, quantity: qty };
+            if (varLabel) entry.variation = varLabel;
+            if (sku) entry.sku = sku;
+            cart.push(entry);
+        }
+        localStorage.setItem('tattvah_cart', JSON.stringify(cart));
+        if (openCheckout) {
+            window.location.href = '/checkout/';
+        }
+    }
+
+    if (addToCartBtn) {
+        addToCartBtn.addEventListener('click', () => addProductFromButton(addToCartBtn, false));
+    }
+    if (buyNowBtn) {
+        buyNowBtn.addEventListener('click', () => addProductFromButton(buyNowBtn, true));
+    }
+
     // 4. Initialize Other Products Slider
     if (document.querySelector('.other-products-slider')) {
         const otherProdSlider = new Swiper('.other-products-slider', {
