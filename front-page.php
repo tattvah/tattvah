@@ -494,7 +494,7 @@
 				<div class="fp-video__frame" id="fp-video-frame">
 					<video id="fp-story-video" class="fp-video__player" controls playsinline preload="metadata"
 						poster="https://tattvah.com/wp-content/uploads/2026/12/banner-1.jpeg">
-						<source src="https://videos.pexels.com/video-files/4153409/4153409-hd_1920_1080_25fps.mp4"
+						<source src="https://tattvah.com/wp-content/uploads/2026/12/Tattvah-Video-Landscape-Formatt.mp4"
 							type="video/mp4">
 						Your browser does not support the video tag.
 					</video>
