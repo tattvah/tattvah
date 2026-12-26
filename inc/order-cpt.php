@@ -701,60 +701,85 @@ function tattvah_ajax_validate_cart()
         if (!is_array($entry)) {
             continue;
         }
-        $pid = isset($entry['id']) ? intval($entry['id']) : 0;
+        $raw_id = isset($entry['id']) ? (string) $entry['id'] : '';
+        $pid = intval($raw_id);
         $qty = isset($entry['quantity']) ? max(1, min(99, intval($entry['quantity']))) : 1;
         $client_title = isset($entry['title']) ? sanitize_text_field((string) $entry['title']) : ('Product #' . $pid);
+
+        $variation_input = isset($entry['variation']) ? sanitize_text_field((string) $entry['variation']) : '';
+        if ($variation_input === '' && strpos($raw_id, '__') !== false) {
+            $parts = explode('__', $raw_id, 2);
+            $variation_input = sanitize_text_field(str_replace('-', ' ', $parts[1]));
+        }
 
         $post = $pid > 0 ? get_post($pid) : null;
         if (!$post || $post->post_type !== 'product' || $post->post_status !== 'publish' || !tattvah_is_product_in_stock($pid)) {
             $removed_items[] = array(
-                'id'    => $pid,
+                'id'    => $raw_id !== '' ? $raw_id : $pid,
                 'title' => ($post && $post->post_title) ? html_entity_decode($post->post_title, ENT_QUOTES, 'UTF-8') : $client_title,
             );
             continue;
         }
 
-        $unit_price = tattvah_get_product_unit_price($pid);
+        $matched_var = ($variation_input !== '' && function_exists('tattvah_find_product_variation'))
+            ? tattvah_find_product_variation($pid, $variation_input)
+            : null;
+
+        $unit_price = $matched_var ? floatval($matched_var['price']) : tattvah_get_product_unit_price($pid);
         if ($unit_price <= 0) {
             $removed_items[] = array(
-                'id'    => $pid,
+                'id'    => $raw_id !== '' ? $raw_id : $pid,
                 'title' => html_entity_decode(get_the_title($pid), ENT_QUOTES, 'UTF-8'),
             );
             continue;
         }
 
         $title = html_entity_decode(get_the_title($pid), ENT_QUOTES, 'UTF-8');
+        if ($matched_var) {
+            $title .= ' (' . $matched_var['label'] . ')';
+        }
+
         $stock_qty = function_exists('tattvah_get_product_stock_qty') ? tattvah_get_product_stock_qty($pid) : null;
         if ($stock_qty !== null && $qty > $stock_qty) {
             $qty = max(1, $stock_qty);
             $adjusted_items[] = array(
-                'id'        => $pid,
+                'id'        => $matched_var ? ($pid . '__' . $matched_var['slug']) : $pid,
                 'title'     => $title,
                 'stock_qty' => $stock_qty,
             );
         }
 
-        $image = function_exists('get_field') ? get_field('gallery_image_1', $pid) : '';
+        $image = ($matched_var && !empty($matched_var['image'])) ? $matched_var['image'] : '';
         if (!$image) {
-            $image = get_post_meta($pid, 'gallery_image_1', true);
-        }
-        if (is_array($image) && isset($image['url'])) {
-            $image = $image['url'];
-        }
-        if (!$image && !empty($entry['image'])) {
-            $image = esc_url_raw((string) $entry['image']);
+            $image = function_exists('get_field') ? get_field('gallery_image_1', $pid) : '';
+            if (!$image) {
+                $image = get_post_meta($pid, 'gallery_image_1', true);
+            }
+            if (is_array($image) && isset($image['url'])) {
+                $image = $image['url'];
+            }
+            if (!$image && !empty($entry['image'])) {
+                $image = esc_url_raw((string) $entry['image']);
+            }
         }
 
         $subtotal += ($unit_price * $qty);
 
-        $valid_items[] = array(
-            'id'        => (string) $pid,
+        $item_payload = array(
+            'id'        => $matched_var ? ($pid . '__' . $matched_var['slug']) : (string) $pid,
             'title'     => $title,
             'price'     => $unit_price,
             'image'     => $image ? esc_url_raw((string) $image) : '',
             'quantity'  => $qty,
             'stock_qty' => $stock_qty,
         );
+        if ($matched_var) {
+            $item_payload['variation'] = $matched_var['label'];
+            if (!empty($matched_var['sku'])) {
+                $item_payload['sku'] = $matched_var['sku'];
+            }
+        }
+        $valid_items[] = $item_payload;
     }
 
     $rules        = tattvah_get_shipping_rules();
