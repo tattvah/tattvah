@@ -273,14 +273,45 @@
 
 				<div class="fp-products-grid">
 					<?php
-					$product_args = [
-						'post_type' => 'product',
-						'posts_per_page' => 4,
-						'post_status' => 'publish',
-						'orderby' => 'date',
-						'order' => 'DESC',
-					];
-					$bestsellers = get_posts($product_args);
+					$top_picks_tax = '';
+					foreach (get_object_taxonomies('product', 'objects') as $tx_slug => $tx_obj) {
+						if ($tx_slug === 'product_tag' || $tx_slug === 'product-tag' || stripos($tx_obj->label, 'tag') !== false) {
+							$top_picks_tax = $tx_slug;
+							break;
+						}
+					}
+
+					$bestsellers = [];
+					if ($top_picks_tax) {
+						$home_term = get_term_by('name', 'Home', $top_picks_tax) ?: get_term_by('slug', 'home', $top_picks_tax);
+						if ($home_term && !is_wp_error($home_term)) {
+							$bestsellers = get_posts([
+								'post_type'      => 'product',
+								'posts_per_page' => 4,
+								'post_status'    => 'publish',
+								'orderby'        => 'date',
+								'order'          => 'DESC',
+								'tax_query'      => [
+									[
+										'taxonomy' => $top_picks_tax,
+										'field'    => 'term_id',
+										'terms'    => $home_term->term_id,
+									],
+								],
+							]);
+						}
+					}
+
+					// Fallback to latest 4 products if no products are tagged "Home" yet
+					if (empty($bestsellers)) {
+						$bestsellers = get_posts([
+							'post_type'      => 'product',
+							'posts_per_page' => 4,
+							'post_status'    => 'publish',
+							'orderby'        => 'date',
+							'order'          => 'DESC',
+						]);
+					}
 
 					if ($bestsellers) {
 						foreach ($bestsellers as $post) {
