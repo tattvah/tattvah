@@ -246,8 +246,9 @@
                                 if ($other_prods->have_posts()):
                                     while ($other_prods->have_posts()):
                                         $other_prods->the_post();
-                                        $s_price = get_field('selling_price');
-                                        $img = get_field('gallery_image_1');
+                                        $card_data = function_exists('tattvah_get_product_card_data') ? tattvah_get_product_card_data(get_the_ID()) : null;
+                                        $s_price = $card_data ? $card_data['price'] : get_field('selling_price');
+                                        $img = $card_data ? $card_data['image'] : get_field('gallery_image_1');
                                         ?>
                                         <div class="swiper-slide op-card">
                                             <a href="<?php the_permalink(); ?>" class="op-img-wrapper">

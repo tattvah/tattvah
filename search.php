@@ -31,7 +31,8 @@
                         $image_url = get_the_post_thumbnail_url(get_the_ID(), 'large');
 
                         if ($post_type === 'product') {
-                            $image_url = get_field('gallery_image_1', get_the_ID()) ?: $image_url;
+                            $card_data = function_exists('tattvah_get_product_card_data') ? tattvah_get_product_card_data(get_the_ID()) : null;
+                            $image_url = ($card_data && !empty($card_data['image'])) ? $card_data['image'] : (get_field('gallery_image_1', get_the_ID()) ?: $image_url);
                         } elseif ($post_type === 'blog') {
                             $image_url = get_field('listing_image', get_the_ID()) ?: get_field('banner_image', get_the_ID()) ?: $image_url;
                         }

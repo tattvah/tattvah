@@ -285,17 +285,12 @@
 					if ($bestsellers) {
 						foreach ($bestsellers as $post) {
 							setup_postdata($post);
-							$selling_price = get_field('selling_price', $post->ID);
-							$mrp = get_field('regular_price', $post->ID) ?: get_field('mrp', $post->ID);
-							$product_img = get_field('gallery_image_1', $post->ID);
-							if (is_array($product_img) && isset($product_img['url'])) {
-								$product_img = $product_img['url'];
-							} elseif (is_numeric($product_img)) {
-								$product_img = wp_get_attachment_image_url($product_img, 'large');
-							}
-							if (!$product_img && has_post_thumbnail($post->ID)) {
-								$product_img = get_the_post_thumbnail_url($post->ID, 'large');
-							}
+							$card_data = function_exists('tattvah_get_product_card_data') ? tattvah_get_product_card_data($post->ID) : null;
+							$selling_price = $card_data ? $card_data['price'] : get_field('selling_price', $post->ID);
+							$mrp = $card_data ? $card_data['mrp'] : (get_field('regular_price', $post->ID) ?: get_field('mrp', $post->ID));
+							$product_img = $card_data ? $card_data['image'] : get_field('gallery_image_1', $post->ID);
+							$cart_id = $card_data ? $card_data['cart_id'] : (string) $post->ID;
+							$cart_title = $card_data ? $card_data['cart_title'] : get_the_title();
 							$rating = get_field('average_rating', $post->ID);
 							$rating_val = $rating ? number_format(floatval($rating), 1) : '5.0';
 							$discount_pct = ($mrp && $selling_price && $mrp > $selling_price)
@@ -326,8 +321,8 @@
 									$fp_in_stock = function_exists('tattvah_is_product_in_stock') ? tattvah_is_product_in_stock($post->ID) : true;
 									?>
 									<?php if ($fp_in_stock): ?>
-										<button class="add-to-cart-btn" data-id="<?php echo $post->ID; ?>"
-											data-title="<?php echo esc_attr(get_the_title()); ?>"
+										<button class="add-to-cart-btn" data-id="<?php echo esc_attr($cart_id); ?>"
+											data-title="<?php echo esc_attr($cart_title); ?>"
 											data-price="<?php echo esc_attr($selling_price ? $selling_price : 0); ?>"
 											data-image="<?php echo esc_url($product_img ? $product_img : ''); ?>" <?php echo $fp_stock_qty !== null ? 'data-stock="' . esc_attr($fp_stock_qty) . '"' : ''; ?>>
 											<span class="btn-label">Add to Cart</span>

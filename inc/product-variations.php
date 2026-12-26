@@ -105,6 +105,57 @@ function tattvah_find_product_variation($product_id, $variation)
 }
 
 /**
+ * Resolve display image, price, MRP, and cart identifiers for a product card,
+ * automatically falling back to the first weight variation when gallery/base fields are empty.
+ *
+ * @param int $product_id Product post ID.
+ * @return array
+ */
+function tattvah_get_product_card_data($product_id)
+{
+    $product_id = intval($product_id);
+    $variations = tattvah_get_product_variations($product_id);
+    $first_var  = !empty($variations) ? $variations[0] : null;
+
+    $image = function_exists('get_field') ? get_field('gallery_image_1', $product_id) : '';
+    if (is_array($image) && isset($image['url'])) {
+        $image = $image['url'];
+    } elseif (is_numeric($image)) {
+        $image = wp_get_attachment_image_url($image, 'large');
+    }
+    if (!$image) {
+        $meta_img = get_post_meta($product_id, 'gallery_image_1', true);
+        if ($meta_img) {
+            $image = is_numeric($meta_img) ? wp_get_attachment_image_url(intval($meta_img), 'large') : $meta_img;
+        }
+    }
+    if (!$image && has_post_thumbnail($product_id)) {
+        $image = get_the_post_thumbnail_url($product_id, 'large');
+    }
+    if (!$image && $first_var && !empty($first_var['image'])) {
+        $image = $first_var['image'];
+    }
+
+    $base_price = function_exists('get_field') ? get_field('selling_price', $product_id) : get_post_meta($product_id, 'selling_price', true);
+    $base_mrp   = function_exists('get_field') ? (get_field('regular_price', $product_id) ?: get_field('mrp', $product_id)) : get_post_meta($product_id, 'regular_price', true);
+
+    $price = $first_var ? floatval($first_var['price']) : floatval($base_price ?: 0);
+    $mrp   = ($first_var && floatval($first_var['mrp']) > 0) ? floatval($first_var['mrp']) : floatval($base_mrp ?: 0);
+
+    $raw_title  = html_entity_decode((string) get_the_title($product_id), ENT_QUOTES, 'UTF-8');
+    $cart_id    = $first_var ? ($product_id . '__' . $first_var['slug']) : (string) $product_id;
+    $cart_title = $first_var ? ($raw_title . ' (' . $first_var['label'] . ')') : $raw_title;
+
+    return array(
+        'image'      => $image ? (string) $image : '',
+        'price'      => $price,
+        'mrp'        => $mrp,
+        'cart_id'    => $cart_id,
+        'cart_title' => $cart_title,
+    );
+}
+
+/**
  * Parse weight in kilograms from a variation label (e.g. "5 KG" -> 5.0, "500 GM" -> 0.5).
  * Returns null if no weight unit is found.
  *

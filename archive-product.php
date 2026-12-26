@@ -61,9 +61,12 @@
                     <div class="products-grid">
                         <?php while ($all_products->have_posts()):
                             $all_products->the_post();
-                            $selling_price = get_field('selling_price', get_the_ID());
-                            $regular_price = get_field('regular_price', get_the_ID());
-                            $gallery_img_1 = get_field('gallery_image_1', get_the_ID());
+                            $card_data = function_exists('tattvah_get_product_card_data') ? tattvah_get_product_card_data(get_the_ID()) : null;
+                            $selling_price = $card_data ? $card_data['price'] : get_field('selling_price', get_the_ID());
+                            $regular_price = $card_data ? $card_data['mrp'] : get_field('regular_price', get_the_ID());
+                            $gallery_img_1 = $card_data ? $card_data['image'] : get_field('gallery_image_1', get_the_ID());
+                            $cart_id = $card_data ? $card_data['cart_id'] : (string) get_the_ID();
+                            $cart_title = $card_data ? $card_data['cart_title'] : get_the_title();
 
                             $price_num = $selling_price ? floatval($selling_price) : 0;
                             $post_date = get_the_date('Y-m-d H:i:s');
@@ -116,8 +119,8 @@
                                     <?php if ($prod_in_stock): ?>
                                         <button
                                             class="add-to-cart-btn w-full py-3 mt-4 bg-transparent border-2 border-tattvah-maroon text-tattvah-maroon text-sm uppercase tracking-widest font-semibold hover:bg-tattvah-maroon hover:text-white transition-colors duration-300"
-                                            data-id="<?php echo get_the_ID(); ?>"
-                                            data-title="<?php echo esc_attr(get_the_title()); ?>"
+                                            data-id="<?php echo esc_attr($cart_id); ?>"
+                                            data-title="<?php echo esc_attr($cart_title); ?>"
                                             data-price="<?php echo esc_attr($selling_price ? $selling_price : 0); ?>"
                                             data-image="<?php echo esc_url($gallery_img_1 ? $gallery_img_1 : ''); ?>"
                                             <?php echo $prod_stock_qty !== null ? 'data-stock="' . esc_attr($prod_stock_qty) . '"' : ''; ?>>
