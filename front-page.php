@@ -275,23 +275,12 @@
 					<?php
 					$product_args = [
 						'post_type' => 'product',
-						'posts_per_page' => -1,
+						'posts_per_page' => 4,
 						'post_status' => 'publish',
 						'orderby' => 'date',
 						'order' => 'DESC',
 					];
-					$all_top_candidates = get_posts($product_args);
-					$bestsellers = [];
-					foreach ($all_top_candidates as $cand) {
-						$cand_title = $cand->post_title;
-						if (stripos($cand_title, 'manure') !== false || stripos($cand_title, 'vermicompost') !== false) {
-							continue;
-						}
-						$bestsellers[] = $cand;
-						if (count($bestsellers) >= 4) {
-							break;
-						}
-					}
+					$bestsellers = get_posts($product_args);
 
 					if ($bestsellers) {
 						foreach ($bestsellers as $post) {

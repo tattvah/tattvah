@@ -40,6 +40,21 @@
     }
 
     $all_products = new WP_Query($query_args);
+
+    // Move newly added Cow Manure, Vermicompost, and Kashi products to the end of the listing
+    if (!empty($all_products->posts)) {
+        $regular_posts = [];
+        $deferred_posts = [];
+        foreach ($all_products->posts as $p) {
+            $ptitle = $p->post_title;
+            if (stripos($ptitle, 'manure') !== false || stripos($ptitle, 'vermicompost') !== false || stripos($ptitle, 'kashi') !== false) {
+                $deferred_posts[] = $p;
+            } else {
+                $regular_posts[] = $p;
+            }
+        }
+        $all_products->posts = array_merge($regular_posts, $deferred_posts);
+    }
     ?>
 
     <main class="products-archive-main">
